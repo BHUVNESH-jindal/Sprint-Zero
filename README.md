@@ -1,45 +1,80 @@
 # SprintZero
 
-SprintZero gives students JavaScript tasks modeled on everyday software work. Open the featured checkout lab, run its broken starter code, compare the failing outputs with the expected totals, and repair the function. Each task includes a brief, a hint, and executable examples.
+Can a graduate trace a bad refund across two files, design a test that catches the regression and explain the repair to a reviewer? SprintZero turns these actions into practice tasks and a company review cycle. The hypothesis is that repeated practice with feedback helps students transfer coursework to job tasks. A student pilot is still needed to measure that.
+
+[Two-minute captioned demo](docs/SprintZero.mp4) · [Transcript](docs/transcript.md) · [Architecture walkthrough](docs/flow.md) · [Interview practice](docs/interview.md) · [Student pilot](docs/pilot.md)
+
+![SprintZero practice dashboard](docs/dashboard.png)
 
 ## Run locally
 
-Use Node.js 24 and npm. From the repository root, run these commands.
+Use Node.js 24, npm and Google Chrome for browser tests. In Windows PowerShell use npm.cmd if npm scripts are blocked.
 
 ```sh
 npm ci
-npm run dev
+npm run build
+npm start
 ```
 
-Open the local URL printed by Vite. On Windows, use `npm.cmd` if PowerShell blocks npm scripts.
+Open http://127.0.0.1:4174. The Express server serves the built frontend and the API. Rebuild after frontend changes. `npm run dev` builds and starts in one command. There is no Vite middleware in the server.
 
-## Try a review cycle
+With no DATABASE_URL, development uses embedded PostgreSQL via PGlite in `.data/postgres`. Run one process per data folder. With DATABASE_URL, node-postgres uses an external PostgreSQL database. Startup applies numbered SQL migrations in a transaction. The old SQLite file is never opened or modified. This is a fresh schema. Existing SQLite accounts from other installations need a separate reviewed import. Legacy browser scores cannot become verified attempts.
 
-1. Choose **For companies** to create a company account. Select **New brief**, choose a technical task and add a scenario. For example, ask how to verify a checkout fix before a sale.
-2. In a separate browser profile or private window, choose **Sign in → Create an account → Student**. Use a different email. Both users must connect to the same server.
-3. Open **Industry**, solve the task, and return to the brief. Review the code snapshot, write an explanation and choose **Test & submit**.
-4. In **Candidates**, filter by name, task or decision. Review the answer and request changes. The student can refresh Industry, revise the answer and resubmit. Compare versions and shortlist the submission. Closed briefs block new submissions and revisions until reopened.
-5. Students can open **Progress** to see their most recent checks, attempts, weekly goal and recommended next task. Use the avatar to change preferences or sign out.
+## Try the workflow
 
-Companies see only their own briefs and submissions, including earlier revisions and the student's display name. Student account emails, private drafts and practice histories are excluded. Changes from another browser appear on refresh or when reopening a view.
+1. Choose **For companies**. Register a test company and publish a checkout brief asking for a regression example.
+2. In a separate browser profile, choose **Sign in → Create an account → Student**. Use a different email.
+3. Open **Industry**, follow the brief to its task, run the broken starter and repair it. Return to Industry, explain the change and review what will be shared.
+4. In **Candidates**, review the code and request a concrete improvement. Refresh the student's Industry page. Submit a revision and compare versions as the reviewer. Shortlist the revised work.
+5. Open **Progress** as the student. The first successful attempt counts for weekly goals and streaks. Latest results can be lower after a later edit.
 
-## Build and verify
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Student or reviewer] -->|HTTPS| B[Caddy]
+  B --> C[Express API and dist]
+  C --> D[(PostgreSQL)]
+  C --> E[Judge and private checks]
+  E -->|Inputs without expected answers| F[Disposable Node worker]
+  F --> G[QuickJS WebAssembly context per case]
+  G -->|Bounded JSON output| E
+  C --> H[SMTP password reset]
+```
+
+The browser can save preferences and drafts. Only the judge can award account progress. The server runs the submitted code again for a company brief, using the task selected by the brief owner. It stores the decision evidence with the revision. Companies see submissions tied to their own briefs. Guests can practice with server checks but their local history is separate.
+
+## Practice catalog
+
+Six foundational JavaScript labs cover checkout totals, signup validation, inventory filtering, API responses, deduplication and search. The support queue project combines filtering, priority and ordering. Four additional simulations exercise workplace decisions.
+
+| Simulation | Deliverable | How it is checked |
+| --- | --- | --- |
+| Refund incident | Repair payments.js and ledger.js using incident logs | Public and private orders, discounts and capture limits |
+| Shipment API | Await a simulated request and handle transient failures | Returned body and exact number of calls |
+| Regression suite | Supply valid input and expected-output pairs | Number of four faulty versions caught |
+| Pull request review | Identify line, impact and fix for three defects | Exact causal matches against a private rubric |
+
+![Two-file incident editor](docs/incident.png)
+
+## Evidence and limitations
+
+![Company report with example scores](docs/report.png)
+
+The report uses server records at submission time. Each submission shares its own result. Students can opt in to share their best results from other eligible tasks, including incomplete attempts. Each dimension averages the included per-task percentages. Missing evidence is a dash. Debugging covers checkout, search and refunds. Testing measures mutation detection. Explanation measures the structured line, consequence and repair matches in the stock review. The reviewer evaluates free text. The example scores use scripted fixtures.
+
+The judge uses [QuickJS in WebAssembly](https://github.com/justjake/quickjs-emscripten) with an 8 MiB guest heap, a stack limit, a shared execution deadline and a five-second worker watchdog. The runtime has no host filesystem, network or timer bindings. Async tasks use promises with deterministic fixtures. Production should move the worker into a separately constrained service before high-risk multi-tenant use. Worker threads share a process. Only JSON-compatible outputs up to 4096 characters are supported. Private checks stay out of the browser bundle. Anyone with repository access can read the fixtures. Keep assessment banks outside a public repository for real hiring. A passing result cannot establish authorship or predict job performance.
+
+Other limits include self-declared employer identity, last-write-wins draft saving, process-local rate limiting, manual refresh for other users' changes and a single shared JavaScript scope for the two incident files. Guest code goes to the server for evaluation. Avoid personal data and proprietary code.
+
+## Verification and deployment
 
 ```sh
 npm run build
 npm test
+npm run demo
 ```
 
-The browser tests require Google Chrome and use Playwright Core with an in-memory database. They cover all seven tasks, draft persistence, timeouts, the review cycle and permissions. Run `npm run preview` to inspect the build. Both Vite modes mount the Node API. Static hosting of `dist/` alone cannot support accounts.
+Tests use isolated memory databases by default. With DATABASE_URL they create and remove unique test schemas. Use a dedicated test database with schema privileges. Browser tests launch installed Google Chrome. The demo script creates disposable accounts, captures 20 captioned browser scenes and renders the MP4 using FFmpeg. GitHub Actions runs the build and test suite on push and pull request using PostgreSQL 17.
 
-## Scope
-
-- Six labs cover checkout totals, signup validation, inventory filtering, API errors, duplicate signups and search. A support queue project combines filtering, prioritization and pagination limits in one function.
-- Students edit synchronous JavaScript functions. Ctrl+Enter or Cmd+Enter runs the checks. Console output appears with the results.
-- Guests use localStorage. Signed-in users use a separate SQLite database at `.data/workspace.sqlite` on the server. Guest data stays separate. Goals count first lab completions from Monday onward, and streaks include projects. Avoid editing one account in multiple tabs as the last save replaces the learning record.
-- This is a local prototype. The server hashes passwords with scrypt and uses seven-day cookie sessions. Registration does not verify email addresses or employer identity. Use test data. Before public deployment, add identity verification, account recovery, HTTPS, a production server and data retention controls.
-- A disposable worker in a sandboxed frame runs submissions with a 3.5 second timeout. The checks are visible and run locally. Treat them as practice feedback. They cannot certify skill or enforce exam integrity. Only run code you trust. Resource-intensive submissions can still affect the browser.
-
-## Extend
-
-Edit `labs.js` to add tasks. Use a stable ID and a starter beginning with a named function declaration. Each test is an array containing an argument list and the expected JSON-compatible result. Add a reference answer to `app.test.js` and update its progress expectation. The dashboard and lab list use the same task data.
+See [deployment instructions](docs/deploy.md) for public HTTPS, secrets, SMTP, backups and release checks. A live deployment and the student pilot remain unverified.

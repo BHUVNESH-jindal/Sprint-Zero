@@ -1,53 +1,349 @@
-nav{gap:22px}
-.brief{overflow-wrap:anywhere}
-.profile{font-size:13px;font-weight:600}
-#login,#logout,#mode,#employer,#refresh,.ticket footer a{color:var(--accent);font-weight:600}
-#login,#logout{margin-left:16px}
-#login{background:#ebe8ff;border-radius:9px;padding:10px 14px}
-#mode,dialog #logout{margin:15px 0 0}
-#refresh{margin-right:14px}
-#employer{margin:12px}
-.switch,.query,.metrics{display:flex;gap:12px;margin:22px 0}
-.switch button{border-radius:9px;padding:11px;flex:1;border:1px solid var(--line)}
-.account textarea,select{display:block;margin-top:6px;width:100%;color:inherit;background:white;border:1px solid #ccc;padding:10px;font:inherit;border-radius:7px}
-.account textarea{height:115px;line-height:1.5}
-.account details, .ticket details{margin:18px 0}
-.account summary,.ticket summary{font-weight:600;color:#4d4897}
-.account pre{max-height:160px;overflow:auto}
-.account [role=alert]{color:#b23729}
-.account p,.ticket p,.ticket strong,.ticket h2{overflow-wrap:anywhere;white-space:pre-wrap}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:30px 0}
-.metrics>*{padding:22px;border:1px solid var(--line);border-radius:16px;background:white;font-size:14px;color:var(--muted)}
-.metrics strong{display:block;font-size:30px;color:#272648;letter-spacing:-1px;margin-bottom:6px}
-.metrics a:hover{border-color:#afa7f9}
-.boardTitle h1,.ticket h2,.learning h2{margin-top:10px}
-.boardTitle .eyebrow{overflow-wrap:anywhere;display:block}
-.ticket footer{border-top:1px solid var(--line);padding-top:16px}
-.ticket aside{background:#f2f1ff;padding:16px;border-radius:12px;margin:15px 0}
-.ticket small{flex-shrink:0}
-.ticket .row{gap:10px}
-.ticket .row h2{margin:0}
-.ticket .primary{font-size:14px}
-.query>*{margin:0;min-width:0}
-.learning{background:linear-gradient(105deg,#f0eeff,#e7e5ff)}
-.learning .primary{margin-top:20px}
-.records{padding:0 20px}
-.records a{display:flex;align-items:center;justify-content:space-between;padding:17px 0;gap:18px}
-.records a+a{border-top:1px solid var(--line)}
-.records a div:last-child{font-size:13px;min-width:125px;width:30%}
-.records p{margin-top:4px;font-size:13px}
-.records progress{display:block;margin-top:4px}
-#warning:not(:empty){text-align:center;padding:12px}
-@media(max-width:1120px){nav{gap:14px}nav a{font-size:13px}#profile{margin-left:8px}}
-@media(max-width:1000px){
-.bar{flex-wrap:wrap;height:auto;padding-top:14px}nav{order:3;width:100%;justify-content:space-between;height:54px}
+nav {
+  gap: 22px;
 }
-@media(max-width:680px){
-nav{gap:0}nav a{font-size:12px}.profile{font-size:12px}
-#login{padding:8px;margin-left:8px}#companies+#login+#profile{display:none}
-.metrics{grid-template-columns:repeat(2,1fr)}.metrics>*{padding:14px}
-.boardTitle,.ticket footer,.query{flex-direction:column;align-items:start;gap:16px}
-.ticket{padding:17px}.ticket h2{font-size:19px}.ticket .row{align-items:start;flex-wrap:wrap}
-.records{padding:0 12px}.records a{font-size:13px}
+#backup,
+#emailReset button {
+  margin: 10px;
+  color: var(--accent);
 }
-@media(max-width:359px){.brand{font-size:17px}.brand img{width:26px}nav a{font-size:11px}}
+@media (max-width: 680px) {
+  .profile:has(#backup) > span {
+    display: none;
+  }
+  #backup {
+    margin: 4px;
+  }
+}
+.skills {
+  background: #f5f6fc;
+  padding: 18px;
+  margin: 18px 0;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.skills > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+  color: #555a74;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.skills b {
+  display: block;
+  color: #4336b7;
+  font-size: 22px;
+  margin-top: 4px;
+}
+.skills details:last-child {
+  margin: 0;
+}
+.judge-note,
+.consent {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #585d78;
+}
+.judge-note {
+  padding: 12px 20px;
+  background: #f5f6fc;
+  margin: 0;
+}
+.consent {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.consent input {
+  width: auto;
+}
+#forgot {
+  margin-top: 12px;
+  color: var(--accent);
+}
+.file[aria-pressed='true'] {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.brief pre {
+  font-size: 13px;
+  border-radius: 10px;
+}
+@media (max-width: 530px) {
+  .skills {
+    padding: 10px;
+  }
+  .skills > div {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .editor .row {
+    font-size: 12px;
+    padding: 14px 10px;
+  }
+}
+.brief {
+  overflow-wrap: anywhere;
+}
+.profile {
+  font-size: 13px;
+  font-weight: 600;
+}
+#login,
+#logout,
+#mode,
+#employer,
+#refresh,
+.ticket footer a {
+  color: var(--accent);
+  font-weight: 600;
+}
+#login,
+#logout {
+  margin-left: 16px;
+}
+#login {
+  background: #ebe8ff;
+  border-radius: 9px;
+  padding: 10px 14px;
+}
+#mode,
+dialog #logout {
+  margin: 15px 0 0;
+}
+#refresh {
+  margin-right: 14px;
+}
+#employer {
+  margin: 12px;
+}
+.switch,
+.query,
+.metrics {
+  display: flex;
+  gap: 12px;
+  margin: 22px 0;
+}
+.switch button {
+  border-radius: 9px;
+  padding: 11px;
+  flex: 1;
+  border: 1px solid var(--line);
+}
+.account textarea,
+select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  color: inherit;
+  background: white;
+  border: 1px solid #ccc;
+  padding: 10px;
+  font: inherit;
+  border-radius: 7px;
+}
+.account textarea {
+  height: 115px;
+  line-height: 1.5;
+}
+.account details,
+.ticket details {
+  margin: 18px 0;
+}
+.account summary,
+.ticket summary {
+  font-weight: 600;
+  color: #4d4897;
+}
+.account pre {
+  max-height: 160px;
+  overflow: auto;
+}
+.account [role='alert'] {
+  color: #b23729;
+}
+.account p,
+.ticket p,
+.ticket strong,
+.ticket h2 {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 30px 0;
+}
+.metrics > * {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  font-size: 14px;
+  color: var(--muted);
+}
+.metrics strong {
+  display: block;
+  font-size: 30px;
+  color: #272648;
+  letter-spacing: -1px;
+  margin-bottom: 6px;
+}
+.metrics a:hover {
+  border-color: #afa7f9;
+}
+.boardTitle h1,
+.ticket h2,
+.learning h2 {
+  margin-top: 10px;
+}
+.boardTitle .eyebrow {
+  overflow-wrap: anywhere;
+  display: block;
+}
+.ticket footer {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.ticket aside {
+  background: #f2f1ff;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+.ticket small {
+  flex-shrink: 0;
+}
+.ticket .row {
+  gap: 10px;
+}
+.ticket .row h2 {
+  margin: 0;
+}
+.ticket .primary {
+  font-size: 14px;
+}
+.query > * {
+  margin: 0;
+  min-width: 0;
+}
+.learning {
+  background: linear-gradient(105deg, #f0eeff, #e7e5ff);
+}
+.learning .primary {
+  margin-top: 20px;
+}
+.records {
+  padding: 0 20px;
+}
+.records a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 0;
+  gap: 18px;
+}
+.records a + a {
+  border-top: 1px solid var(--line);
+}
+.records a div:last-child {
+  font-size: 13px;
+  min-width: 125px;
+  width: 30%;
+}
+.records p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.records progress {
+  display: block;
+  margin-top: 4px;
+}
+#warning:not(:empty) {
+  text-align: center;
+  padding: 12px;
+}
+@media (max-width: 1120px) {
+  nav {
+    gap: 14px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  #profile {
+    margin-left: 8px;
+  }
+}
+@media (max-width: 1000px) {
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 14px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    height: 54px;
+  }
+}
+@media (max-width: 680px) {
+  nav {
+    gap: 0;
+  }
+  nav a {
+    font-size: 12px;
+  }
+  .profile {
+    font-size: 12px;
+  }
+  #login {
+    padding: 8px;
+    margin-left: 8px;
+  }
+  #companies + #login + #profile {
+    display: none;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .metrics > * {
+    padding: 14px;
+  }
+  .boardTitle,
+  .ticket footer,
+  .query {
+    flex-direction: column;
+    align-items: start;
+    gap: 16px;
+  }
+  .ticket {
+    padding: 17px;
+  }
+  .ticket h2 {
+    font-size: 19px;
+  }
+  .ticket .row {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .records {
+    padding: 0 12px;
+  }
+  .records a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 359px) {
+  .brand {
+    font-size: 17px;
+  }
+  .brand img {
+    width: 26px;
+  }
+  nav a {
+    font-size: 11px;
+  }
+}

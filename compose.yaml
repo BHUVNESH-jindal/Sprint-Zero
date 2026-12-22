@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sprintzero
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a URL-safe password}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U sprintzero"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 768m
+    cpus: 2
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      TRUST_PROXY: "1"
+      DATABASE_URL: postgres://sprintzero:${POSTGRES_PASSWORD}@db:5432/sprintzero
+      PUBLIC_ORIGIN: https://${DOMAIN:?set your hostname}
+      SMTP_URL: ${SMTP_URL:?set SMTP credentials}
+      MAIL_FROM: ${MAIL_FROM:?set sender address}
+  edge:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro","certs:/data"]
+volumes:
+  database:
+  certs:

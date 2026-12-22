@@ -3,3 +3,7 @@ dist/
 *.log
 preview*.png
 .data/
+.env
+.env.*
+!.env.example
+.demo/
