@@ -1,0 +1,143 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {preview} from 'vite'
+import {chromium} from 'playwright-core'
+import {tasks} from './labs.js'
+
+const answers={
+  checkout: 'cart.reduce((s,p)=>s+p.price*p.quantity,0)',
+  signup: '/^[^@\\s]+@[^@.\\s]+(\\.[^@.\\s]+)+$/.test(email)&&password.length>=8&&/\\d/.test(password)',
+  inventory:'products.filter(p=>p.stock>0&&p.price<=budget).map(p=>p.name)',
+  api:'response?.status===401?"Sign in":response?.status>=200&&response.status<300&&typeof response.data?.name==="string"&&response.data.name||"Unavailable"',
+  duplicates:'[...new Set(emails.map(x=>x.trim().toLowerCase()).filter(Boolean))]',
+  search:'names.filter(n=>n.toLowerCase().includes(query.trim().toLowerCase()))',
+  dispatch:'tickets.filter(t=>!t.closed).sort((a,b)=>b.urgent-a.urgent||a.created-b.created).slice(0,limit).map(t=>t.id)'
+}
+test('practice workflow in Chrome',async t=>{
+  const server=await preview({preview:{host:'127.0.0.1',port:4183}})
+  t.after(()=>server.httpServer.close())
+  const browser=await chromium.launch({channel:'chrome',headless:true})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:1366,height:900}})
+  page.setDefaultTimeout(6500)
+  page.on('pageerror',console.error)
+  page.on('console',m=>{if(m.type()==='error')console.log(m.text())})
+  const base=server.resolvedUrls.local[0]
+  await page.goto(base)
+  await page.waitForSelector('.hero')
+  for(const width of [1366,375]){
+    await page.setViewportSize({width,height:900})
+    await page.evaluate(()=>document.fonts.ready)
+    assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+    if(process.env.SCREENSHOTS)await page.screenshot({path:'preview'+width+'.png'})
+  }
+  await page.click('.hero a')
+  const submit=async()=>{
+    await page.click('#run')
+    await page.waitForSelector('#run:enabled')
+  }
+  await submit()
+  assert.ok(await page.locator('.fail').count())
+  await page.fill('textarea','function checkout(){while(true){}}')
+  await submit()
+  assert.match(await page.innerText('#results'),/Time limit/)
+  for(const task of tasks){
+    await page.goto(base+'#task/'+task.id)
+    await page.waitForSelector('.brief')
+    const code=task.starter.split('{')[0]+'{return '+answers[task.id]+'}'
+    await page.fill('textarea',code)
+    await submit()
+    assert.equal(await page.locator('.pass').count(),task.tests.length,task.id+' '+await page.innerText('#results'))
+    await page.reload()
+    assert.equal(await page.inputValue('textarea'),code)
+  }
+  await page.click('nav a[href="#progress"]')
+  await page.getByText(/6 of 6 labs/).waitFor()
+})
+
+test('company review, student revision and isolation',async t=>{
+  const server=await preview({preview:{host:'127.0.0.1',port:4191}})
+  t.after(()=>server.httpServer.close())
+  const browser=await chromium.launch({channel:'chrome'})
+  t.after(()=>browser.close())
+  const base=server.resolvedUrls.local[0]
+  async function register(name,company){
+    const p=await browser.newPage({viewport:{width:390,height:844}})
+    p.setDefaultTimeout(8000)
+    p.on('pageerror',console.error)
+    await p.goto(base)
+    await p.click(company?'#companies':'#login')
+    if(!company)await p.click('#mode')
+    await p.fill('[name=name]',name)
+    await p.fill('[name=email]',name+'@example.test')
+    await p.fill('[name=password]','local-test-password')
+    await p.click('dialog .primary')
+    await p.waitForSelector(company?'#publish':'.streak')
+    return p
+  }
+  const org=await register('Retail',true)
+  await org.click('#publish')
+  await org.fill('[name=title]','Checkout fix')
+  await org.fill('[name=question]','How would you test this rollout?')
+  await org.click('dialog .primary')
+  await org.waitForSelector('[data-toggle]')
+  const student=await register('Priya',false)
+  await student.click('nav a[href="#industry"]')
+  await student.click('.ticket footer a')
+  await student.fill('.editor textarea','function checkout(cart){return '+answers.checkout+'}')
+  await student.click('#run')
+  await student.click('.success')
+  async function submit(message){
+    await student.click('[data-submit]')
+    await student.fill('[name=explanation]',message)
+    await student.click('dialog .primary')
+    await student.waitForSelector('.ticket small:text("Pending")')
+  }
+  await submit('Monitor checkout errors.')
+  await org.click('nav a[href="#candidates"]')
+  await org.waitForSelector('[data-review]')
+  assert.equal(await org.locator('.ticket h2').innerText(),'Priya · #2')
+  const outsider=await register('Other',true)
+  const call=async(p,action,data)=>(await p.request.post(base+'api/'+action,{data}))
+  const other=(await (await call(outsider,'board',{uid:3})).json())
+  assert.deepEqual(other,{briefs:[],entries:[]})
+  assert.equal((await call(outsider,'review',{uid:3,id:1,revision:1,status:'Reviewed',feedback:'no'})).status(),403)
+  assert.equal((await call(student,'publish',{uid:2})).status(),403)
+  const data=await (await call(org,'board',{uid:1})).json()
+  assert.ok(!('learning' in data.entries[0]))
+  async function review(status,feedback){
+    await org.click('[data-review]')
+    await org.selectOption('[name=status]',status)
+    await org.fill('[name=feedback]',feedback)
+    await org.click('dialog .primary')
+    await org.locator('.ticket small').filter({hasText:status}).waitFor()
+  }
+  await review('Changes requested','Include an edge case.')
+  await student.click('#refresh')
+  await student.getByText('Include an edge case.').waitFor()
+  await submit('Test empty carts and multiple quantities.')
+  await org.click('#refresh')
+  await org.getByText(/v2/).waitFor()
+  await org.getByText('Compare with v1').click()
+  await org.getByText('Monitor checkout errors.').waitFor()
+  await review('Shortlisted','Good test coverage.')
+  await org.click('nav a[href="#shortlist"]')
+  await org.waitForSelector('.ticket')
+  await student.reload()
+  await student.getByText('Good test coverage.').waitFor()
+  await student.click('nav a[href="#progress"]')
+  await student.getByText(/1 run · 4\/4 checks/).waitFor()
+  for(const p of [org,student]){
+    assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+    if(process.env.SCREENSHOTS)await p.screenshot({path:p===org?'previewCompany.png':'previewStudent.png'})
+  }
+  await student.click('#profile')
+  await student.click('#logout')
+  await student.click('#login')
+  await student.fill('[name=email]','Priya@example.test')
+  await student.fill('[name=password]','local-test-password')
+  await student.click('dialog .primary')
+  await student.waitForSelector('.streak')
+  await student.click('nav a[href="#progress"]')
+  await student.getByText(/1 run · 4\/4 checks/).waitFor()
+})

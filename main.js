@@ -1,0 +1,219 @@
+import '@fontsource-variable/inter/index.css'
+import './style.css'
+import {createElement,LayoutDashboard,FlaskConical,FolderKanban,ChartNoAxesColumn,Flame,ChevronDown,ArrowRight,Clock3,Signal,Box,Bug,ShieldCheck,Boxes,Unplug,Users,Search,Layers,Sparkles,Check,ArrowLeft,Play,RotateCcw,Lightbulb,CodeXml,Target} from 'lucide'
+import {labs,project,tasks} from './labs'
+import {run} from './runner'
+import {api,auth,board,learning,esc} from './industry'
+import './industry.css'
+const icons={LayoutDashboard,FlaskConical,FolderKanban,ChartNoAxesColumn,Flame,ChevronDown,ArrowRight,Clock3,Signal,Box,Bug,ShieldCheck,Boxes,Unplug,Users,Search,Layers,Sparkles,Check,ArrowLeft,Play,RotateCcw,Lightbulb,CodeXml,Target}
+const i=(name,size=18)=>createElement(icons[name],{width:size,height:size,'stroke-width':1.9,'aria-hidden':true}).outerHTML
+const $=s=>document.querySelector(s)
+const dialog=$('dialog')
+const key='sprintzero-v1'
+let state={name:'Developer',goal:3,drafts:{},done:{},runs:{}}
+const user=await api('me').catch(()=>null)
+const company=user?.role==='company'
+if(user) Object.assign(state,user.learning,{name:user.name})
+else try { Object.assign(state,JSON.parse(localStorage.getItem(key))) } catch {}
+let pending=Promise.resolve(),timer
+function sync(){
+  clearTimeout(timer)
+  timer=null
+  pending=pending.then(()=>api('save',{uid:user.id,learning:state})).then(()=>{
+    $('#warning').textContent=''
+    if($('#status')?.textContent==='Saving draft…')$('#status').textContent='Draft saved'
+  }).catch(err=>{$('#warning').textContent='Not saved. '+err.message})
+  return pending
+}
+function saveDraft(){
+  if(!user)return save()
+  clearTimeout(timer)
+  timer=setTimeout(sync,350)
+}
+window.addEventListener('pagehide',()=>{if(user&&!company&&timer)sync()})
+function save(){
+  if(user)return sync()
+  try {localStorage.setItem(key,JSON.stringify(state))}
+  catch { $('#warning').textContent='Storage unavailable. Changes will last only for this session.' }
+}
+const completed=t=>!!state.done[t.id]
+const started=t=>Object.hasOwn(state.drafts,t.id)
+const dateKey=d=>new Date(d).toDateString()
+function streak(){
+  const days=new Set(Object.values(state.done).map(dateKey))
+  const day=new Date()
+  if(!days.has(dateKey(day))) day.setDate(day.getDate()-1)
+  let n=0
+  while(days.has(dateKey(day))){n++; day.setDate(day.getDate()-1)}
+  return n
+}
+function weekly(){
+  const start=new Date()
+  start.setHours(0,0,0,0)
+  start.setDate(start.getDate()-(start.getDay()+6)%7)
+  return labs.filter(t=>state.done[t.id]>=start.getTime()).length
+}
+const nav=company?{briefs:'FolderKanban',candidates:'Users',shortlist:'Check'}:{dashboard:'LayoutDashboard',labs:'FlaskConical',projects:'FolderKanban',industry:'Layers',progress:'ChartNoAxesColumn'}
+function header(active){
+  return `<header><div class="wrap bar">
+    <a href="#dashboard" class="brand"><img src="/logo.svg" alt="">Sprint<span>Zero</span></a>
+    <nav>${Object.entries(nav).map(([page,icon])=>`<a href="#${page}" class="${page===active?'active':''}">${i(icon)}${page}</a>`).join('')}</nav>
+    <div class="profile">${!user?'<button id="companies">For companies</button><button id="login">Sign in</button>':company?'<span>Company</span>':`<span class="streak" title="Consecutive days completing new tasks">${i('Flame',20)} ${streak()} day streak</span>`}
+    ${company?'<button id="logout">Sign out</button>':`<button id="profile" aria-label="Edit profile and weekly goal"><b>${esc(state.name[0].toUpperCase())}</b>${i('ChevronDown',16)}</button>`}</div>
+  </div></header><div id="warning"></div>`
+}
+async function logout(){
+  if(!company)await sync()
+  if($('#warning').textContent)return
+  await api('logout')
+  location.hash='dashboard'
+  location.reload()
+}
+function settings(){
+  dialog.innerHTML=`<form><h2>Your profile</h2><label>Display name<input required maxlength="24" name="alias" value="${esc(state.name)}" pattern=".*\\S.*"></label>
+  <label>Weekly goal in labs<input required type="number" min="1" max="${labs.length}" name="goal" value="${state.goal}"></label>
+  <p>Progress and drafts are saved ${user?'to your student account':'in this browser'}. Each lab counts once, on the day you first pass it. Weeks start on Monday.</p>
+  ${user?'<button type="button" id="logout">Sign out</button>':''}
+  <footer><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="primary">Save changes</button></footer></form>`
+  dialog.showModal()
+  if(user)$('#logout').onclick=logout
+  dialog.querySelector('form').onsubmit=e=>{
+    e.preventDefault()
+    state.name=e.target.alias.value.trim()
+    state.goal=Number(e.target.goal.value)
+    save();dialog.close();render()
+  }
+}
+function meta(t){
+  return `<div class="meta"><span>${i('Clock3',16)}${t.minutes} min</span><span>${i('CodeXml',17)}JavaScript</span></div>`
+}
+function card(t){
+  return `<a class="card" href="#task/${t.id}"><div class="row"><div class="symbol ${t.color}">${i(t.icon,25)}</div>
+  <small class="${t.medium?'medium':''}">${completed(t)?'✓ Completed':started(t)?'In progress':t.medium?'Intermediate':'Beginner'}</small></div>
+  <h3>${t.title}</h3><p>${t.description}</p>
+  <footer>${meta(t)}${i('ArrowRight',19)}</footer></a>`
+}
+const grid=list=>'<div class="grid">'+list.map(card).join('')+'</div>'
+function dashboard(){
+  const t=labs.find(t=>started(t)&&!completed(t))||labs.find(t=>!completed(t))||project
+  const count=weekly()
+  return `<div class="row intro"><div><h1>Welcome, ${esc(state.name)}! <span class="wave">👋</span></h1><p>Build real-world coding skills with hands-on practice.</p></div>
+  <button class="goal" id="goal"><span style="--fill:${Math.min(1,count/state.goal)*360}deg">${i('Target',19)}</span><div>Weekly goal<strong>${count} / ${state.goal} labs</strong></div></button></div>
+  <section class="hero"><div>
+  <div class="eyebrow">${i('Sparkles',16)} ${completed(t)?'Completed project':started(t)?'Continue practicing':t===project?'Featured project':'Featured lab'}</div>
+  <h2>${t.title}</h2><p>${t.description}</p>
+  <div class="meta"><span><b class="js">JS</b>JavaScript</span><span>${i('Signal',18)}${t.medium?'Intermediate':'Beginner'}</span><span>${i('Clock3',16)}${t.minutes} min</span></div>
+  <a class="primary" href="#task/${t.id}">${completed(t)?'Review':started(t)?'Resume':'Start'} ${t===project?'project':'lab'} ${i('ArrowRight')}</a></div>
+  <img src="/workbench.svg" alt=""></section>
+  <div class="row heading"><h2>Practice labs</h2><a href="#labs">View all labs ${i('ArrowRight',17)}</a></div>
+  ${grid(labs.filter(l=>l!==t).sort((a,b)=>completed(a)-completed(b)).slice(0,3))}`
+}
+function page(name){
+  if(name==='dashboard') return dashboard()
+  if(name==='projects') return '<h1>Projects</h1><p>Combine multiple skills in a longer assignment.</p>'+grid([project])
+  if(name==='labs') return `<h1>Practice labs</h1><p>Pick a task and test your solution against real scenarios.</p>
+  <div class="filters">${['All labs','Beginner','Intermediate','In progress','Completed'].map((s,n)=>`<button class="${n?'':'chosen'}">${s}</button>`).join('')}</div><div id="list">${grid(labs)}</div>`
+  const done=tasks.filter(completed)
+  return `<h1>Your progress</h1><p>${labs.filter(completed).length} of ${labs.length} labs completed · ${completed(project)?1:0} of 1 project completed · ${streak()} day streak</p>
+  <div class="panel"><h2>Weekly goal</h2><p>${weekly()} of ${state.goal} labs completed this week</p><progress value="${weekly()}" max="${state.goal}"></progress></div>
+  ${learning(state)}
+  <h2>Completed tasks</h2>${done.length?grid(done):'<p>Pass every test in a task to see it here.</p><a class="primary" href="#labs">Explore labs →</a>'}
+  ${tasks.some(t=>started(t)&&!completed(t))?'<h2>In progress</h2>'+grid(tasks.filter(t=>started(t)&&!completed(t))):''}`
+}
+function checks(t,results){
+  return t.tests.map(([args,expected],n)=>{
+    const r=results?.[n]
+    return `<details class="test ${r?r.ok?'pass':'fail':''}" ${r&&!r.ok?'open':''}><summary>Test ${n+1} ${r?r.ok?'· Passed':'· Failed':''}</summary>
+    <pre>${esc(t.starter.split('(')[0].slice(9))}(${esc(args.map(x=>JSON.stringify(x)).join(', '))})\nExpected  ${esc(JSON.stringify(expected))}${r?'\nReceived  '+esc(r.value):''}</pre></details>`
+  }).join('')
+}
+function workspace(t,industry){
+  const back=industry?'industry':t===project?'projects':'labs'
+  return `<a class="back" href="#${back}">${i('ArrowLeft')} Back to ${back}</a>
+  <div class="split"><section class="brief"><div class="eyebrow">${i(t.icon)} ${t.type}</div>
+  <h1>${t.title}</h1>${meta(t)}<p>${t.description}</p><h3>Requirements</h3><p>${t.spec}</p>
+  <details class="hint"><summary>${i('Lightbulb',16)} Hint</summary><p>${t.hint}</p></details></section>
+  <section class="work"><div class="editor"><div class="row"><span><b class="js">JS</b> ${t.id}.js</span><button id="reset">${i('RotateCcw',15)} Reset</button></div>
+  <textarea maxlength="30000" aria-label="JavaScript code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+  <footer><span id="status" role="status">${completed(t)?'Previously passed':started(t)?'Draft saved':'Run your code to check it'}</span>
+  <button class="primary" id="run">${i('Play',16)} Run tests</button></footer>
+  <div id="results" aria-live="polite">${checks(t)}</div></section></div>`
+}
+function bindEditor(t,industry){
+  const editor=$('.editor textarea'),button=$('#run'),status=$('#status'),results=$('#results')
+  if(industry&&user){
+    const brief=$('.brief')
+    api('board',{uid:user.id}).then(({briefs,entries})=>{
+      const b=briefs.find(b=>b.id===Number(industry)&&b.task===t.id)
+      if(!b)return
+      const feedback=entries.find(e=>e.brief===b.id)?.feedback
+      brief.insertAdjacentHTML('beforeend',`<h3>${esc(b.company)} · ${esc(b.title)}</h3><p>${esc(b.question)}</p>
+        ${feedback?`<h3>Reviewer feedback</h3><p>${esc(feedback)}</p>`:''}`)
+    }).catch(err=>{$('#warning').textContent=err.message})
+  }
+  editor.value=state.drafts[t.id]??t.starter
+  editor.oninput=()=>{
+    state.drafts[t.id]=editor.value;saveDraft()
+    status.textContent=user?'Saving draft…':'Draft saved'
+    results.innerHTML=checks(t)
+  }
+  editor.onkeydown=e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter') button.click()
+    if(e.key==='Tab'&&!e.shiftKey){
+      e.preventDefault();editor.setRangeText('  ',editor.selectionStart,editor.selectionEnd,'end');editor.oninput()
+    }
+  }
+  $('#reset').onclick=()=>{
+    if(confirm('Replace your draft with the starter code?')){
+      editor.value=t.starter;editor.oninput();delete state.drafts[t.id];save();status.textContent='Starter code restored'
+    }
+  }
+  button.onclick=async()=>{
+    button.disabled=true;status.textContent='Running…'
+    const code=editor.value
+    const data=await run(t,code)
+    button.disabled=false
+    if(!editor.isConnected||code!==editor.value)return
+    state.runs[t.id]={time:Date.now(),attempts:(state.runs[t.id]?.attempts||0)+1,passed:0}
+    if(data.error){save();status.textContent='Could not run';results.innerHTML='<pre>'+esc(data.error)+'</pre>';return}
+    const count=data.results.filter(r=>r.ok).length
+    const passed=count===t.tests.length
+    status.textContent=`${count} / ${t.tests.length} tests passed`
+    state.runs[t.id].passed=count
+    if(passed){
+      state.done[t.id]??=Date.now()
+      if($('.streak'))$('.streak').innerHTML=i('Flame',20)+' '+streak()+' day streak'
+    }
+    save()
+    const next=tasks.find(t=>!completed(t))
+    results.innerHTML=(passed&&industry?'<a class="success" href="#industry">Passed! Return to submit your solution →</a>':passed?`<a class="success" href="#${next?'task/'+next.id:'progress'}">${i('Check')} Completed! ${next?'Next task':'See progress'} →</a>`:'')+
+    (data.logs.length?'<pre>Console\n'+esc(data.logs.join('\n'))+'</pre>':'')+checks(t,data.results)
+  }
+}
+function render(){
+  const route=location.hash.slice(1)
+  const task=!company&&tasks.find(t=>route.split('/').slice(0,2).join('/')==='task/'+t.id)
+  const industry=task&&route.split('/')[2]
+  const active=industry?'industry':task?task===project?'projects':'labs':Object.hasOwn(nav,route)?route:company?'briefs':'dashboard'
+  document.title='SprintZero | '+(task?.title??active[0].toUpperCase()+active.slice(1))
+  const isBoard=!task&&(company||active==='industry')
+  $('#app').innerHTML=header(active)+'<main class="wrap">'+(task?workspace(task,industry):isBoard?'':page(active))+'</main>'
+  if(isBoard)board($('main'),user,state,active)
+  if(company){$('#logout').onclick=logout;window.scrollTo(0,0);return}
+  if(!user){
+    $('#companies').onclick=()=>auth('company',true)
+    $('#login').onclick=()=>auth()
+  }
+  $('#profile').onclick=settings
+  if($('#goal'))$('#goal').onclick=settings
+  if(task)bindEditor(task,industry)
+  document.querySelectorAll('.filters button').forEach((btn,n)=>btn.onclick=()=>{
+    $('.chosen').classList.remove('chosen');btn.classList.add('chosen')
+    const filtered=labs.filter(t=>[true,!t.medium,t.medium,started(t)&&!completed(t),completed(t)][n])
+    $('#list').innerHTML=filtered.length?grid(filtered):'<p>No labs in this category yet.</p>'
+  })
+  window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',render)
+render()
+
