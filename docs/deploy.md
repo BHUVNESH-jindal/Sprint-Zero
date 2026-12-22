@@ -4,6 +4,14 @@
 
 Use Node 24. Run npm ci, npm run build and npm start. A local instance defaults to 127.0.0.1 port 4174. A blank DATABASE_URL selects PGlite outside production. External PostgreSQL needs a dedicated database, UTF-8 encoding and a user able to create tables. Keep DATABASE_URL and mail credentials outside Git.
 
+## Render with Neon
+
+Use one free Render web service for both the app and API. The repository's render.yaml selects Docker, Singapore and the free plan. Supply the SSL connection string from a separate free Neon project as DATABASE_URL through the host's secret environment settings. Never put credentials in the blueprint. The production app reads RENDER_EXTERNAL_URL to match browser requests to the assigned HTTPS origin. For a custom domain, override PUBLIC_ORIGIN. Use TRUST_PROXY=1 only behind the hosting proxy.
+
+The /ready check runs after initial database setup and avoids waking the database on every probe. Request /health to explicitly test database connectivity. Sign in after an idle period to check that the service resumes. A new database starts empty and does not transfer accounts from another deployment.
+
+Check [Render free limits](https://render.com/docs/free) and [Neon quotas](https://neon.com/pricing). Inactive services can sleep. For practice without cloud usage limits, use the local setup.
+
 ## Railway
 
 Use the repository Dockerfile for the application. Pair it with a PostgreSQL service using the private database URL reference. Set HOST to 0.0.0.0, PORT to 4174, TRUST_PROXY to 1 behind the Railway proxy, PUBLIC_ORIGIN to the exact HTTPS origin with no trailing slash, and route the generated HTTPS domain to 4174. Use /health for readiness. Avoid publishing a database port. Check the current plan and credit balance before deployment. Stop services before the allowance expires if needed. Do not enable paid overages without permission.

@@ -8,6 +8,11 @@ import { industry } from './api/industry.js'
 import { practice, judgingLimits } from './api/practice.js'
 import { check } from './api/shared.js'
 
+// Render assigns the public hostname when the service is provisioned.
+if (process.env.RENDER_EXTERNAL_URL && !process.env.PUBLIC_ORIGIN) {
+  process.env.PUBLIC_ORIGIN = new URL(process.env.RENDER_EXTERNAL_URL).origin
+}
+
 export async function createApp(options = {}) {
   const db = await database(options)
   const app = express(),
@@ -23,10 +28,17 @@ export async function createApp(options = {}) {
     })
     if (process.env.NODE_ENV === 'production') {
       res.set('Strict-Transport-Security', 'max-age=31536000')
-      check(req.secure || req.path === '/health', 'HTTPS required.', 403)
+      check(
+        req.secure || ['/health', '/ready'].includes(req.path),
+        'HTTPS required.',
+        403,
+      )
     }
     next()
   })
+  // The process only starts listening once migrations have succeeded.
+  // Frequent platform probes should not keep a sleeping database awake.
+  app.get('/ready', (req, res) => res.json({ ok: true }))
   app.get('/health', async (req, res) => {
     await db.one('SELECT 1')
     res.json({ ok: true })

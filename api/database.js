@@ -17,7 +17,15 @@ export async function database({
     const schema = memory ? 'test_' + randomUUID().replaceAll('-', '') : null
     const pool = new pg.Pool({
       connectionString: url,
+      max: 5,
+      connectionTimeoutMillis: 15000,
       options: schema ? '--search_path=' + schema : undefined,
+    })
+    // Managed databases may close idle clients while scaling to zero.
+    pool.on('error', (err) => {
+      console.error(
+        JSON.stringify({ kind: 'idle-database-client', code: err.code }),
+      )
     })
     if (schema) await pool.query('CREATE SCHEMA ' + schema)
     db = {

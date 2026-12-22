@@ -27,10 +27,18 @@ import {
   Lightbulb,
   CodeXml,
   Target,
+  Zap,
+  ChevronRight,
+  ChevronLeft,
+  Maximize2,
+  Minimize2,
+  X,
 } from 'lucide'
 import { labs, project, tasks } from './labs'
 import { api, auth, board, learning, esc, recover, backup } from './industry'
 import './industry.css'
+import './night.css'
+import { sprite } from './sprites.js'
 const icons = {
   LayoutDashboard,
   FlaskConical,
@@ -57,6 +65,12 @@ const icons = {
   Lightbulb,
   CodeXml,
   Target,
+  Zap,
+  ChevronRight,
+  ChevronLeft,
+  Maximize2,
+  Minimize2,
+  X,
 }
 const i = (name, size = 18) =>
   createElement(icons[name], {
@@ -142,15 +156,16 @@ const nav = company
     }
 function header(active) {
   return `<header><div class="wrap bar">
-    <a href="#dashboard" class="brand"><img src="/logo.svg" alt="">Sprint<span>Zero</span></a>
+    <a href="#dashboard" class="brand"><img src="/bolt.svg" alt="">Sprint<span>Zero</span></a>
     <nav>${Object.entries(nav)
       .map(
         ([page, icon]) =>
-          `<a href="#${page}" class="${page === active ? 'active' : ''}">${i(icon)}${page}</a>`,
+          `<a href="#${page}" ${page === active ? 'aria-current="page" class="active"' : ''}>${i(icon)}${page}</a>`,
       )
       .join('')}</nav>
-    <div class="profile">${!user ? '<button id="companies">For companies</button><button id="login">Sign in</button>' : company ? '<span>Company</span>' : `<span class="streak" title="Consecutive days completing new tasks">${i('Flame', 20)} ${streak()} day streak</span>`}
-    ${company ? '<button id="backup">Recovery</button><button id="logout">Sign out</button>' : `<button id="profile" aria-label="Edit profile and weekly goal"><b>${esc(state.name[0].toUpperCase())}</b>${i('ChevronDown', 16)}</button>`}</div>
+    <div class="profile">${company ? '' : `<button id="find" title="Find a task (Ctrl / ⌘ + K)" aria-label="Find a task">${i('Search', 19)}</button>`}
+    ${!user ? `<button id="companies">For companies</button><button id="login">Sign in ${i('ArrowRight', 16)}</button>` : company ? '<span>Company</span>' : `<span class="streak" title="Consecutive days completing new tasks">${i('Flame', 20)} ${streak()} day streak</span>`}
+    ${company ? '<button id="backup">Recovery</button><button id="logout">Sign out</button>' : user ? `<button id="profile" aria-label="Edit profile and weekly goal"><b>${esc(state.name[0].toUpperCase())}</b>${i('ChevronDown', 16)}</button>` : ''}</div>
   </div></header><div id="warning"></div>`
 }
 async function logout() {
@@ -183,34 +198,57 @@ function meta(t) {
   return `<div class="meta"><span>${i('Clock3', 16)}${t.minutes} min</span><span>${i('CodeXml', 17)}JavaScript</span></div>`
 }
 function card(t) {
-  return `<a class="card" href="#task/${t.id}"><div class="row"><div class="symbol ${t.color}">${i(t.icon, 25)}</div>
+  return `<a class="card" href="#task/${t.id}" data-color="${t.color}"><div class="row">${sprite(t.id) || `<div class="symbol ${t.color}">${i(t.icon, 25)}</div>`}
   <small class="${t.medium ? 'medium' : ''}">${completed(t) ? '✓ Completed' : started(t) ? 'In progress' : t.medium ? 'Intermediate' : 'Beginner'}</small></div>
   <h3>${t.title}</h3><p>${t.description}</p>
-  <footer>${meta(t)}${i('ArrowRight', 19)}</footer></a>`
+  <footer>${meta(t)}<span class="enter">${i('ArrowRight', 17)}</span></footer></a>`
 }
 const grid = (list) => '<div class="grid">' + list.map(card).join('') + '</div>'
-function dashboard() {
-  const t =
+function featured() {
+  const first =
     labs.find((t) => started(t) && !completed(t)) ||
     labs.find((t) => !completed(t)) ||
     project
-  const count = weekly()
-  return `<div class="row intro"><div><h1>Welcome, ${esc(state.name)}! <span class="wave">👋</span></h1><p>Build real-world coding skills with hands-on practice.</p></div>
-  <button class="goal" id="goal"><span style="--fill:${Math.min(1, count / state.goal) * 360}deg">${i('Target', 19)}</span><div>Weekly goal<strong>${count} / ${state.goal} labs</strong></div></button></div>
-  <section class="hero"><div>
-  <div class="eyebrow">${i('Sparkles', 16)} ${completed(t) ? 'Completed project' : started(t) ? 'Continue practicing' : t === project ? 'Featured project' : 'Featured lab'}</div>
+  return [
+    ...new Set([
+      first,
+      labs.find((t) => t.id === 'refund'),
+      project,
+      labs.find((t) => t.id === 'retry'),
+    ]),
+  ].slice(0, 3)
+}
+function spotlight(t) {
+  return `<div class="eyebrow">${i('Zap', 16)} ${completed(t) ? 'Completed' : started(t) ? 'Continue practicing' : t === project ? 'Featured project' : 'Featured lab'}</div>
   <h2>${t.title}</h2><p>${t.description}</p>
   <div class="meta"><span><b class="js">JS</b>JavaScript</span><span>${i('Signal', 18)}${t.medium ? 'Intermediate' : 'Beginner'}</span><span>${i('Clock3', 16)}${t.minutes} min</span></div>
-  <a class="primary" href="#task/${t.id}">${completed(t) ? 'Review' : started(t) ? 'Resume' : 'Start'} ${t === project ? 'project' : 'lab'} ${i('ArrowRight')}</a></div>
-  <img src="/workbench.svg" alt=""></section>
+  <a class="primary" href="#task/${t.id}">${completed(t) ? 'Review' : started(t) ? 'Resume' : 'Start'} ${t === project ? 'project' : 'lab'} ${i('ArrowRight', 19)}</a>`
+}
+function dashboard() {
+  const [t] = featured()
+  const count = weekly()
+  return `<div class="row intro"><div><h1>Welcome${Object.keys(state.runs).length ? ' back' : ''}, ${esc(state.name)}! ${sprite('wave')}</h1><p>Build real-world coding skills with hands-on practice.</p></div>
+  <button class="goal" id="goal" title="Edit profile and weekly goal">${sprite('trophy')}<div><div class="row">Weekly goal <strong>${count}/${state.goal} labs</strong></div><div class="segments">${Array.from({ length: state.goal }, (_, j) => `<b class="${j < count ? 'filled' : ''}"></b>`).join('')}</div></div></button></div>
+  <section class="hero" aria-label="Featured tasks"><div class="scene" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="feature" aria-live="polite">${spotlight(t)}</div>
+  <aside class="pager"><button aria-label="Previous featured task">${i('ChevronLeft')}</button><div>${featured()
+    .map((_, n) => `<b class="${n === 0 ? 'on' : ''}"></b>`)
+    .join(
+      '',
+    )}</div><button aria-label="Next featured task">${i('ChevronRight')}</button></aside></section>
   <div class="row heading"><h2>Practice labs</h2><a href="#labs">View all labs ${i('ArrowRight', 17)}</a></div>
   ${grid(
     labs
-      .filter((l) => l !== t)
+      .filter((l) => l !== t && !labs.slice(-4).includes(l))
       .sort((a, b) => completed(a) - completed(b))
       .slice(0, 3),
   )}
-  <h2>Workplace simulations</h2><p>Investigate incidents, recover from outages, test changes and review a pull request.</p>${grid(labs.slice(-4))}`
+  <div class="row heading"><h2>Workplace simulations</h2></div><section class="simulations">${labs
+    .slice(-4)
+    .map(
+      (l) =>
+        `<a href="#task/${l.id}"><div class="symbol ${l.color}">${i(l.icon, 22)}</div><div><h3>${l.title}</h3><p>${l.description}</p></div><span>${completed(l) ? 'Completed' : l.minutes + ' min'}</span>${i('ChevronRight')}</a>`,
+    )
+    .join('')}</section>`
 }
 function page(name) {
   if (name === 'dashboard') return dashboard()
@@ -240,19 +278,26 @@ function checks(t, results) {
 }
 function workspace(t, industry) {
   const back = industry ? 'industry' : t === project ? 'projects' : 'labs'
-  return `<a class="back" href="#${back}">${i('ArrowLeft')} Back to ${back}</a>
+  return `<div class="row"><a class="back" href="#${back}">${i('ArrowLeft')} Back to ${back}</a><button id="focusMode" aria-pressed="false">${i('Maximize2', 16)} Focus mode</button></div>
   <div class="split"><section class="brief"><div class="eyebrow">${i(t.icon)} ${t.type}</div>
   <h1>${t.title}</h1>${meta(t)}<p>${t.description}</p><h3>Requirements</h3><p>${t.spec}</p>
   ${t.evidence ? '<pre>' + esc(t.evidence) + '</pre>' : ''}
   <details class="hint"><summary>${i('Lightbulb', 16)} Hint</summary><p>${t.hint}</p></details></section>
   <section class="work"><div class="editor"><div class="row"><span><b class="js">JS</b> ${t.files ? t.files.map((name, n) => `<button class="file" data-index="${n}">${name}</button>`).join('') : t.id + '.js'}</span><button id="reset">${i('RotateCcw', 15)} Reset</button></div>
-  <textarea maxlength="30000" aria-label="JavaScript code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+  <div class="source"><pre class="gutter" aria-hidden="true"></pre><textarea wrap="off" maxlength="30000" aria-label="JavaScript code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
   <footer><span id="status" role="status">${completed(t) ? 'Previously passed' : started(t) ? 'Draft saved' : 'Run your code to check it'}</span>
   <button class="primary" id="run">${i('Play', 16)} Run tests</button></footer>
   <div class="judge-note">Server checks include private cases. ${user ? 'Results count toward your progress.' : 'Guest practice stays separate from your account.'}</div>
   <div id="results" aria-live="polite">${checks(t)}</div></section></div>`
 }
 function bindEditor(t, industry) {
+  $('#focusMode').onclick = (ev) => {
+    const focused = $('main').classList.toggle('focused')
+    ev.currentTarget.setAttribute('aria-pressed', focused)
+    ev.currentTarget.innerHTML = focused
+      ? i('Minimize2', 16) + ' Show brief'
+      : i('Maximize2', 16) + ' Focus mode'
+  }
   const editor = $('.editor textarea'),
     button = $('#run'),
     status = $('#status'),
@@ -280,9 +325,25 @@ function bindEditor(t, industry) {
   const split = (value) => (t.files ? value.split(separator) : [value])
   let files = split(state.drafts[t.id] ?? t.starter),
     index = 0
+  const gutter = $('.gutter')
+  let lineCount = 0
+  function numberLines() {
+    const count = editor.value.split('\n').length
+    if (count !== lineCount) {
+      lineCount = count
+      gutter.textContent = Array.from({ length: count }, (_, n) => n + 1).join(
+        '\n',
+      )
+    }
+    gutter.scrollTop = editor.scrollTop
+  }
+  editor.onscroll = () => {
+    gutter.scrollTop = editor.scrollTop
+  }
   function select(n) {
     index = n
     editor.value = files[n] ?? ''
+    numberLines()
     document
       .querySelectorAll('.file')
       .forEach((tab) =>
@@ -294,6 +355,7 @@ function bindEditor(t, industry) {
     .forEach((tab) => (tab.onclick = () => select(Number(tab.dataset.index))))
   select(0)
   editor.oninput = () => {
+    numberLines()
     files[index] = editor.value
     state.drafts[t.id] = files.join(separator)
     saveDraft()
@@ -301,6 +363,7 @@ function bindEditor(t, industry) {
     results.innerHTML = checks(t)
   }
   editor.onkeydown = (e) => {
+    if (e.key === 'Escape') button.focus()
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') button.click()
     if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault()
@@ -412,8 +475,27 @@ function render() {
     $('#companies').onclick = () => auth('company', true)
     $('#login').onclick = () => auth()
   }
-  $('#profile').onclick = settings
-  if ($('#goal')) $('#goal').onclick = settings
+  if ($('#profile')) $('#profile').onclick = settings
+  $('#find').onclick = findTasks
+  if ($('#goal')) {
+    $('#goal').onclick = settings
+    const features = featured()
+    let position = 0
+    document.querySelectorAll('.pager button').forEach(
+      (button, n) =>
+        (button.onclick = () => {
+          position =
+            (position + (n ? 1 : -1) + features.length) % features.length
+          $('.feature').innerHTML = spotlight(features[position])
+          $('.hero').dataset.slide = position
+          document
+            .querySelectorAll('.pager b')
+            .forEach((dot, index) =>
+              dot.classList.toggle('on', index === position),
+            )
+        }),
+    )
+  }
   if (task) bindEditor(task, industry)
   document.querySelectorAll('.filters button').forEach(
     (btn, n) =>
@@ -438,7 +520,54 @@ function render() {
   )
   window.scrollTo(0, 0)
 }
-window.addEventListener('hashchange', render)
+function findTasks() {
+  dialog.innerHTML = `<div class="row"><h2>Find a task</h2><button id="closeSearch" aria-label="Close search">${i('X')}</button></div>
+  <input type="search" aria-label="Search by title or skill" placeholder="Search by title or skill…" autofocus><div id="matchesSearch"></div>`
+  dialog.showModal()
+  $('#closeSearch').onclick = () => dialog.close()
+  const input = dialog.querySelector('input')
+  function filter() {
+    const list = tasks.filter((t) =>
+      (t.title + ' ' + t.type)
+        .toLowerCase()
+        .includes(input.value.toLowerCase().trim()),
+    )
+    $('#matchesSearch').innerHTML =
+      list
+        .map(
+          (t) =>
+            `<a href="#task/${t.id}">${i(t.icon)}${t.title}${i('ArrowRight', 16)}</a>`,
+        )
+        .join('') || '<p>No matching tasks.</p>'
+  }
+  input.oninput = filter
+  input.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      dialog.close()
+    }
+    if (e.key === 'Enter') $('#matchesSearch a')?.click()
+  }
+  $('#matchesSearch').onclick = (e) => {
+    if (e.target.closest('a')) dialog.close()
+  }
+  filter()
+}
+window.addEventListener('keydown', (e) => {
+  if (
+    !company &&
+    !dialog.open &&
+    (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === 'k'
+  ) {
+    e.preventDefault()
+    findTasks()
+  }
+})
+window.addEventListener('hashchange', () => {
+  dialog.close()
+  render()
+})
 render()
 if (location.hash.startsWith('#reset/')) {
   const token = location.hash.slice(7)

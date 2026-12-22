@@ -46,6 +46,17 @@ test('practice workflow in Chrome', async (t) => {
   })
   await page.goto(base)
   await page.waitForSelector('.hero')
+  await page.click('[aria-label="Next featured task"]')
+  assert.equal(await page.getAttribute('.hero a', 'href'), '#task/refund')
+  await page.click('[aria-label="Previous featured task"]')
+  await page.keyboard.press('Control+k')
+  await page.fill('input[type=search]', 'shipment')
+  assert.equal(
+    await page.getAttribute('#matchesSearch a', 'href'),
+    '#task/retry',
+  )
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('dialog', { state: 'hidden' })
   for (const width of [1366, 375]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => document.fonts.ready)
@@ -56,6 +67,10 @@ test('practice workflow in Chrome', async (t) => {
       await page.screenshot({ path: 'preview' + width + '.png' })
   }
   await page.click('.hero a')
+  await page.click('#focusMode')
+  assert.equal(await page.isVisible('.brief'), false)
+  await page.click('#focusMode')
+  assert.equal(await page.isVisible('.brief'), true)
   const submit = async () => {
     await page.click('#run')
     await page.waitForSelector('#run:enabled')
