@@ -1,8 +1,10 @@
 # SprintZero
 
-[Open the live pilot](https://sprintzero-web-production.up.railway.app/) · [GitHub Actions](https://github.com/BHUVNESH-jindal/Sprint-Zero/actions/workflows/checks.yml)
+[Open SprintZero](https://sprintzero-labs.onrender.com/) · [Original Railway pilot](https://sprintzero-web-production.up.railway.app/) · [GitHub Actions](https://github.com/BHUVNESH-jindal/Sprint-Zero/actions/workflows/checks.yml)
 
-The pilot runs on Railway's free allowance and may sleep or pause. Use test credentials and sample code. Save a one-time recovery code after registration using the student avatar menu or the company's Recovery button. Email delivery is disabled on this deployment.
+The redesigned app uses Render and Neon. Free services can sleep between visits. Allow time for the first load. The two deployments have separate accounts and progress. Use sample code and a unique password. Save a single-use recovery code after registration using the student avatar menu or the company's Recovery button. Email delivery is disabled on these deployments.
+
+Use Ctrl+K or Cmd+K to search exercises, the arrows on the city banner to change the featured task and Focus mode to expand the editor. Press Escape inside the editor to move to Run tests.
 
 Can a graduate trace a bad refund across two files, design a test that catches the regression and explain the repair to a reviewer? SprintZero turns these actions into practice tasks and a company review cycle. The hypothesis is that repeated practice with feedback helps students transfer coursework to job tasks. A student pilot is still needed to measure that.
 
@@ -82,4 +84,4 @@ npm run interview
 
 Tests use isolated memory databases by default. With DATABASE_URL they create and remove unique test schemas. Use a dedicated test database with schema privileges. Browser tests launch installed Google Chrome. The demo script creates disposable accounts, captures 20 captioned browser scenes and renders the MP4 using FFmpeg. GitHub Actions runs the build and test suite on push and pull request using PostgreSQL 17.
 
-See [deployment instructions](docs/deploy.md) for public HTTPS, secrets, SMTP, backups and release checks. The deployed app is pinned to e301f1b. HTTPS registration, judging, logout, sign-in and stored progress were checked with a disposable account. No real student findings have been collected yet.
+See [deployment instructions](docs/deploy.md) for public HTTPS, secrets, SMTP, backups and release checks. The original Railway pilot is pinned to e301f1b. The Render service uses the codex/verified-sprintzero branch with manual deployments. No real student findings have been collected yet.
