@@ -39,6 +39,7 @@ import { api, auth, board, learning, esc, recover, backup } from './industry'
 import './industry.css'
 import './night.css'
 import { sprite } from './sprites.js'
+import { mountHome } from './home.js'
 const icons = {
   LayoutDashboard,
   FlaskConical,
@@ -156,7 +157,7 @@ const nav = company
     }
 function header(active) {
   return `<header><div class="wrap bar">
-    <a href="#dashboard" class="brand"><img src="/bolt.svg" alt="">Sprint<span>Zero</span></a>
+    <a href="#home" class="brand"><img src="/bolt.svg" alt="">Sprint<span>Zero</span></a>
     <nav>${Object.entries(nav)
       .map(
         ([page, icon]) =>
@@ -439,8 +440,17 @@ function bindEditor(t, industry) {
       checks(t, data.results)
   }
 }
+let unmountHome
 function render() {
+  unmountHome?.()
+  unmountHome = undefined
   const route = location.hash.slice(1)
+  if (route === 'home' || (!route && !user)) {
+    document.title = 'SprintZero | Hands-on coding labs'
+    unmountHome = mountHome($('#app'), user, i)
+    window.scrollTo(0, 0)
+    return
+  }
   const task =
     !company &&
     tasks.find((t) => route.split('/').slice(0, 2).join('/') === 'task/' + t.id)
@@ -556,6 +566,7 @@ function findTasks() {
 window.addEventListener('keydown', (e) => {
   if (
     !company &&
+    !unmountHome &&
     !dialog.open &&
     (e.ctrlKey || e.metaKey) &&
     e.key.toLowerCase() === 'k'

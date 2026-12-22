@@ -35,6 +35,7 @@ sequenceDiagram
 | File | Responsibility |
 | --- | --- |
 | index.html, public/, style.css, industry.css | Shell, illustrations, responsive presentation |
+| home.js, home.css, arcade.js | Public landing page, interactive checkout preview and motion controls. The demo uses /api/preview and never awards account progress. |
 | main.js | Navigation, editor tabs, draft saving, run handler and progress views |
 | labs.js | Task metadata, instructions, starters and public examples |
 | industry.js | API requests, account dialogs, company and student boards, evidence and revisions |

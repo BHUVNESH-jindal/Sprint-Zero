@@ -4,7 +4,11 @@
 
 The redesigned app uses Render and Neon. Free services can sleep between visits. Allow time for the first load. The two deployments have separate accounts and progress. Use sample code and a unique password. Save a single-use recovery code after registration using the student avatar menu or the company's Recovery button. Email delivery is disabled on these deployments.
 
-Use Ctrl+K or Cmd+K to search exercises, the arrows on the city banner to change the featured task and Focus mode to expand the editor. Press Escape inside the editor to move to Run tests.
+Visitors can try the checkout demo without an account. Select a replacement line and run the same server checks used by the checkout lab. Demo runs leave progress unchanged. Tap the computer to change its expression. The pause control remembers your motion preference on this device.
+
+![SprintZero public homepage](docs/home.png)
+
+Choose **Start practicing** to open the dashboard. Signed-in users go straight to their workspace. Select the SprintZero logo to revisit the homepage. Use Ctrl+K or Cmd+K in the student workspace to search exercises, the arrows on the city banner to change the featured task and Focus mode to expand the editor. Press Escape inside the editor to move to Run tests.
 
 Can a graduate trace a bad refund across two files, design a test that catches the regression and explain the repair to a reviewer? SprintZero turns these actions into practice tasks and a company review cycle. The hypothesis is that repeated practice with feedback helps students transfer coursework to job tasks. A student pilot is still needed to measure that.
 
