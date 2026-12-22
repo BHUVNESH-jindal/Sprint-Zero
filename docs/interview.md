@@ -1,5 +1,7 @@
 # SprintZero mock interview
 
+Run `npm run interview` for one random question pair per phase or `npm run interview -- 1.2` to rehearse a specific task. The terminal session records no audio or personal data. Rate yourself after each pair.
+
 Use a timer. Explain each answer aloud before looking at the evaluation notes. Spend 90 seconds on the opening, four minutes drawing the workflow, ten minutes on technical questions and two minutes on trade-offs. Pick one phase per session. Score each answer 0 for missing, 1 for a plausible answer and 2 for an answer supported by a file, test or concrete scenario.
 
 | Task | Interview question | Follow-up |

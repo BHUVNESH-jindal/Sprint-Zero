@@ -8,7 +8,8 @@
     "start": "node server.js",
     "preview": "node server.js",
     "test": "node --test --test-concurrency=1",
-    "demo": "node scripts/demo.js"
+    "demo": "node scripts/demo.js",
+    "interview": "node scripts/interview.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
