@@ -294,4 +294,276 @@ function net(order) {
     tests: [],
   },
 )
+export const simulations = labs.slice(6)
+
+function lesson(
+  id,
+  title,
+  type,
+  minutes,
+  description,
+  spec,
+  signature,
+  hint,
+  tests,
+  concept,
+) {
+  return {
+    id,
+    title,
+    type,
+    minutes,
+    description,
+    spec,
+    starter: 'function ' + signature + ' {\n  return null;\n}',
+    hint,
+    tests,
+    concept,
+    medium: minutes >= 20,
+    icon: minutes >= 20 ? 'Layers' : 'CodeXml',
+    color: minutes >= 20 ? 'violet' : 'teal',
+  }
+}
+
+export const lessons = [
+  lesson(
+    'pages',
+    'Repair the product pager',
+    'Pagination',
+    12,
+    'The second page repeats the last item on page one.',
+    'Return the items on a one-based page of size positive integer size. Return [] for a non-integer page, a page below 1 or a page beyond the list. Keep the order.',
+    'pageOf(items, page, size)',
+    'Draw the index ranges for pages one and two with size 3.',
+    [
+      [
+        [[1, 2, 3, 4, 5], 2, 2],
+        [3, 4],
+      ],
+      [[['a', 'b', 'c'], 2, 2], ['c']],
+      [[[1], 0, 1], []],
+    ],
+    'Array indices start at zero. A half-open range includes its start and excludes its end, so adjacent pages can share a boundary without sharing an item.',
+  ),
+  lesson(
+    'defaults',
+    'Respect notification settings',
+    'Nullish values',
+    10,
+    'A settings migration turned muted alerts back on.',
+    'Each input is null or an object with optional enabled (boolean) and delay (nonnegative seconds). Return [enabled, delay]. Prefer the user value, then team value, then true and 30. Only null and undefined are missing.',
+    'alerts(user, team)',
+    'Try a user who explicitly set both false and zero.',
+    [
+      [
+        [
+          { enabled: false, delay: 0 },
+          { enabled: true, delay: 10 },
+        ],
+        [false, 0],
+      ],
+      [
+        [null, { delay: 5 }],
+        [true, 5],
+      ],
+      [
+        [{}, null],
+        [true, 30],
+      ],
+    ],
+    'A falsy value can carry a real preference. Optional chaining reads through missing objects. Nullish coalescing falls back only when a value is absent.',
+  ),
+  lesson(
+    'batches',
+    'Batch export jobs',
+    'Array traversal',
+    15,
+    'A partner accepts a limited number of records per upload.',
+    'Split ids into consecutive arrays of at most limit entries. Keep duplicates and the final partial batch. Return [] for empty input or a non-positive integer limit. Inputs use integer limits.',
+    'batches(ids, limit)',
+    'Check that each loop advances, even for bad configuration.',
+    [
+      [
+        [[1, 2, 3, 4, 5], 2],
+        [[1, 2], [3, 4], [5]],
+      ],
+      [[[], 4], []],
+      [[[1], 0], []],
+    ],
+    'Batching bounds the work in each request. An exact multiple of the batch size should end without an extra empty upload.',
+  ),
+  lesson(
+    'logs',
+    'Triage service logs',
+    'Parsing',
+    15,
+    'Operations needs a clean list of failed request IDs.',
+    'Each string should contain exactly two whitespace-separated fields, a case-sensitive ID and a three-digit HTTP status. Return IDs for 500 through 599, in input order. Ignore malformed lines. Allow surrounding whitespace.',
+    'failures(lines)',
+    'Check the entire status token before converting it to a number.',
+    [
+      [[['r1 500', 'r2 401', 'r3 503']], ['r1', 'r3']],
+      [[[' a   599 ', 'b 500ms', 'c 500 extra']], ['a']],
+    ],
+    'Parsing has two decisions. First decide whether a record has the right shape. Then classify its contents. Reading a numeric prefix can silently accept corrupted data.',
+  ),
+  lesson(
+    'uptime',
+    'Detect a service outage',
+    'State tracking',
+    15,
+    'A monitor should alert only after consecutive failures.',
+    'Given booleans where true means healthy, return the zero-based index of the first check that completes a run of threshold consecutive failures. Return -1 if it never happens. The threshold is a positive integer.',
+    'outage(checks, threshold)',
+    'What should happen to the counter after a successful probe?',
+    [
+      [[[false, true, false, false], 2], 3],
+      [[[true, true], 1], -1],
+      [[[false], 1], 0],
+    ],
+    'A running counter summarizes a prefix of a stream. Define exactly what it means after each sample, especially when an event breaks a streak.',
+  ),
+  lesson(
+    'events',
+    'Reconcile webhook retries',
+    'Idempotency',
+    20,
+    'Replayed events are inflating the daily balance.',
+    'Each row is [eventId, signedCents]. Count only the first occurrence of each case-sensitive string ID, even if the amount changes. Return the sum in cents, or zero for no events.',
+    'balance(events)',
+    'Track identity separately from the running amount.',
+    [
+      [
+        [
+          [
+            ['a', 50],
+            ['b', -10],
+            ['a', 99],
+          ],
+        ],
+        40,
+      ],
+      [[[]], 0],
+    ],
+    'Idempotency means processing a duplicate leaves the result unchanged. In a real payment service the record of processed IDs must survive restarts.',
+  ),
+  lesson(
+    'latency',
+    'Calculate p95 latency',
+    'Observability',
+    20,
+    'Averages hide slow requests in the performance dashboard.',
+    'Return the nearest-rank 95th percentile of nonnegative integer durations. Sort ascending, take rank ceil(0.95 × count) starting at 1. Return null when empty. Keep duplicate samples.',
+    'p95(samples)',
+    'Check the difference between rank and index for exactly 20 requests.',
+    [
+      [[[10, 2, 3, 100]], 100],
+      [[Array.from({ length: 20 }, (_, i) => 20 - i)], 19],
+      [[[]], null],
+    ],
+    'Percentiles describe a distribution by rank. Numeric sorting matters because the default JavaScript ordering compares text, where 100 comes before 20.',
+  ),
+  lesson(
+    'meetings',
+    'Find calendar conflicts',
+    'Intervals',
+    20,
+    'The calendar blocks back-to-back meetings.',
+    'Return true if any two [start, end] bookings overlap. Times are integer minutes with start < end. Touching endpoints are allowed. Bookings may be unordered.',
+    'conflicts(bookings)',
+    'Consider ordering by start time before comparing neighbors.',
+    [
+      [
+        [
+          [
+            [30, 50],
+            [0, 30],
+          ],
+        ],
+        false,
+      ],
+      [
+        [
+          [
+            [60, 90],
+            [5, 20],
+            [10, 12],
+          ],
+        ],
+        true,
+      ],
+      [[[]], false],
+    ],
+    'Represent bookings with an inclusive start and exclusive end. A room becomes free at the exact end time. Sorting can eliminate the need to compare every possible pair.',
+  ),
+  lesson(
+    'cache',
+    'Simulate an LRU cache',
+    'Eviction policies',
+    25,
+    'A mobile app keeps evicting the item just opened.',
+    'Process a sequence of string keys with a nonnegative integer capacity. Each access inserts or refreshes a key. Evict the least recently accessed key when over capacity. Return remaining keys from oldest to newest.',
+    'recent(keys, capacity)',
+    'Updating an existing Map entry does not change its insertion order.',
+    [
+      [
+        [['a', 'b', 'a', 'c'], 2],
+        ['a', 'c'],
+      ],
+      [[['x'], 0], []],
+      [
+        [['x', 'y', 'x'], 3],
+        ['y', 'x'],
+      ],
+    ],
+    'An LRU cache tracks both membership and recency. On a cache hit, membership stays the same while the eviction order can change.',
+  ),
+  lesson(
+    'quota',
+    'Enforce a rolling quota',
+    'Sliding windows',
+    30,
+    'A burst of requests crosses a fixed minute boundary.',
+    'Times are nondecreasing integer seconds. Return a boolean per request. Accept if fewer than limit earlier accepted requests remain in (time − 60, time]. Rejected requests consume no quota. Process ties in input order. Limit is a nonnegative integer.',
+    'accept(times, limit)',
+    'Expire accepted timestamps before checking the next request.',
+    [
+      [
+        [[0, 59, 60, 61], 1],
+        [true, false, true, false],
+      ],
+      [
+        [[4, 4, 4, 64], 2],
+        [true, true, false, true],
+      ],
+      [[[1], 0], [false]],
+    ],
+    'A rolling window moves with each event. Because input is sorted, expired entries always form a prefix. A pointer can skip that prefix without repeatedly shifting an array.',
+  ),
+]
+labs.push(...lessons)
 export const tasks = [...labs, project]
+const concepts = {
+  checkout:
+    'Track units as well as values. A unit price is in cents per item, while the subtotal must be in cents. Trace one line with quantity three before adding up the cart.',
+  signup:
+    'Split a validation rule into independent predicates. Give each one a counterexample that meets every other requirement so you can tell which rule failed.',
+  inventory:
+    'Filtering decides which records survive. Mapping decides which fields to expose. Keep those decisions separate so the original product data stays available.',
+  api: 'A successful HTTP status and a usable response body are separate conditions. Check each before showing customer data.',
+  duplicates:
+    'Normalize values before comparing identities. A Set preserves the order in which distinct values first appeared.',
+  search:
+    'Keep the display value separate from its normalized comparison value. A literal substring search treats punctuation as ordinary text.',
+  refund:
+    'Trace the same order through both modules. Write down the computed subtotal, discount and captured amount separately to locate the first incorrect value.',
+  retry:
+    'A rejected promise and a resolved error response follow different paths. Both should share one attempt budget. Retrying a permanent failure wastes that budget.',
+  shipping:
+    'Mutation testing evaluates the tests themselves. A useful case gives a different result on a faulty implementation than on the intended one.',
+  review:
+    'A useful review connects a specific line to a reproducible input, the effect a user sees and the smallest change that restores the contract.',
+  dispatch:
+    'Apply eligibility rules before ranking. Use a secondary ordering rule when priorities tie, and apply the queue limit only once the order is known.',
+}
+for (const t of tasks) t.concept ??= concepts[t.id]

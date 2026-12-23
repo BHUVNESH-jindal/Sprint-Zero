@@ -7,6 +7,101 @@ function hidden() {
   const price = randomInt(11, 999),
     qty = randomInt(2, 10)
   return {
+    pages: [
+      [
+        [[price, qty, 0], 1, 3],
+        [price, qty, 0],
+      ],
+      [[[1], 2, 1], []],
+      [[[1, 2], 1.5, 1], []],
+    ],
+    defaults: [
+      [
+        [
+          { enabled: null, delay: null },
+          { enabled: false, delay: 0 },
+        ],
+        [false, 0],
+      ],
+      [
+        [{ enabled: true }, { enabled: false, delay: price }],
+        [true, price],
+      ],
+    ],
+    batches: [
+      [
+        [[qty, price, qty, price], 2],
+        [
+          [qty, price],
+          [qty, price],
+        ],
+      ],
+      [[[1], -1], []],
+    ],
+    logs: [
+      [
+        [['q\t501', 'bad 0500', 'x 600', 'x 500', 'x 503', '500', '']],
+        ['q', 'x', 'x'],
+      ],
+    ],
+    uptime: [
+      [[[false, false, false], 2], 1],
+      [[[false, true, false], 2], -1],
+      [[[], 1], -1],
+    ],
+    events: [
+      [
+        [
+          [
+            ['__proto__', 0],
+            ['A', -price],
+            ['a', qty],
+            ['__proto__', 5],
+          ],
+        ],
+        qty - price,
+      ],
+    ],
+    latency: [
+      [[[2, 10, ...Array(19).fill(3)]], 3],
+      [[[0]], 0],
+    ],
+    meetings: [
+      [
+        [
+          [
+            [4, 9],
+            [1, 20],
+            [20, 30],
+          ],
+        ],
+        true,
+      ],
+      [
+        [
+          [
+            [5, 7],
+            [0, 2],
+            [2, 5],
+          ],
+        ],
+        false,
+      ],
+    ],
+    cache: [
+      [
+        [['__proto__', 'b', 'c', 'b', 'c', 'd'], 3],
+        ['b', 'c', 'd'],
+      ],
+      [[[], 2], []],
+    ],
+    quota: [
+      [
+        [[1, 30, 40, 61, 89, 90], 2],
+        [true, true, false, true, false, true],
+      ],
+      [[[], 3], []],
+    ],
     checkout: [
       [
         [

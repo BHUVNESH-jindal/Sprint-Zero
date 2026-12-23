@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createApp } from './server.js'
 import { once } from 'node:events'
 import { chromium } from 'playwright-core'
-import { tasks } from './labs.js'
+import { tasks, labs, lessons, simulations } from './labs.js'
 
 async function start(t) {
   const { app, db } = await createApp({ memory: true })
@@ -16,6 +16,22 @@ async function start(t) {
   return 'http://127.0.0.1:' + server.address().port + '/'
 }
 const answers = {
+  pages:
+    'Number.isInteger(page)&&page>0?items.slice((page-1)*size,page*size):[]',
+  defaults: '[user?.enabled??team?.enabled??true,user?.delay??team?.delay??30]',
+  batches:
+    'limit>0?Array.from({length:Math.ceil(ids.length/limit)},(_,i)=>ids.slice(i*limit,(i+1)*limit)):[]',
+  logs: 'lines.map(l=>l.trim().split(/\\s+/)).filter(a=>a.length===2&&/^5\\d\\d$/.test(a[1])).map(a=>a[0])',
+  uptime:
+    'checks.findIndex((_,i)=>i+1>=threshold&&!checks.slice(i+1-threshold,i+1).some(Boolean))',
+  events:
+    'events.reduce((s,[id,n],i)=>events.findIndex(a=>a[0]===id)===i?s+n:s,0)',
+  latency: 'samples.sort((a,b)=>a-b)[Math.ceil(samples.length*.95)-1]??null',
+  meetings:
+    'bookings.some(([a,b],i)=>bookings.some(([x,y],j)=>j!==i&&a<y&&b>x))',
+  cache: 'capacity?[...new Set(keys.reverse())].slice(0,capacity).reverse():[]',
+  quota:
+    '(()=>{const q=[];return times.map(t=>{while(q[0]<=t-60)q.shift();if(q.length>=limit)return false;q.push(t);return true})})()',
   retry:
     '(async()=>{for(let i=0;i<3;i++){try{const r=await request(); if(r.status>=200&&r.status<300)return r.body; if(r.status<500||r.status>599)return null}catch{}}return null})()',
   shipping: '[[0,true,750],[5000,true,250]]',
@@ -80,7 +96,14 @@ test('practice workflow in Chrome', async (t) => {
   await page.waitForSelector('#output.correct')
   await page.click('.pitch a')
   await page.waitForSelector('.hero')
-  assert.equal(await page.locator('.nodes a').count(), 10)
+  assert.equal(await page.locator('.nodes a').count(), labs.length)
+  await page.click('a[href="#labs/new"]')
+  await page.waitForSelector('#list')
+  assert.equal(await page.locator('#list .card').count(), lessons.length)
+  await page.getByRole('button', { name: 'Simulations' }).click()
+  assert.equal(await page.locator('#list .card').count(), simulations.length)
+  await page.click('nav a[href="#dashboard"]')
+  await page.waitForSelector('.hero')
   await page.click('#motion')
   await page.click('.nodes a:first-child')
   await page.waitForSelector('.console-ui.still .brief')
@@ -134,6 +157,7 @@ test('practice workflow in Chrome', async (t) => {
   for (const task of tasks) {
     await page.goto(base + '#task/' + task.id)
     await page.waitForSelector('.brief')
+    assert.equal(await page.innerText('.concept p'), task.concept)
     const code =
       task.starter.split('{')[0] + '{return ' + answers[task.id] + '}'
     await page.fill('textarea', code)
@@ -159,8 +183,12 @@ test('practice workflow in Chrome', async (t) => {
     assert.equal(await page.inputValue('textarea'), code)
   }
   await page.click('nav a[href="#progress"]')
-  await page.getByText(/10 of 10 labs/).waitFor()
-  assert.equal(await page.locator('.nodes .cleared').count(), 10)
+  await page
+    .getByText(labs.length + ' of ' + labs.length + ' labs completed', {
+      exact: false,
+    })
+    .waitFor()
+  assert.equal(await page.locator('.nodes .cleared').count(), labs.length)
 })
 
 test('company review, student revision and isolation', async (t) => {

@@ -34,7 +34,7 @@ import {
   Minimize2,
   X,
 } from 'lucide'
-import { labs, project, tasks } from './labs'
+import { labs, project, tasks, lessons, simulations } from './labs'
 import { api, auth, board, learning, esc, recover, backup } from './industry'
 import './industry.css'
 import './night.css'
@@ -165,7 +165,9 @@ function header(active) {
         ([page, icon]) =>
           `<a href="#${page}" ${page === active ? 'aria-current="page" class="active"' : ''}>${i(icon)}${page}</a>`,
       )
-      .join('')}<button id="motion" aria-label="Pause animations"></button></nav>
+      .join(
+        '',
+      )}<button id="motion" aria-label="Pause animations"></button></nav>
     <div class="profile">${company ? '' : `<button id="find" title="Find a task (Ctrl / ⌘ + K)" aria-label="Find a task">${i('Search', 19)}</button>`}
     ${!user ? `<button id="companies">For companies</button><button id="login">Sign in ${i('ArrowRight', 16)}</button>` : company ? '<span>Company</span>' : `<span class="streak" title="Consecutive days completing new tasks">${i('Flame', 20)} ${streak()} day streak</span>`}
     ${company ? '<button id="backup">Recovery</button><button id="logout">Sign out</button>' : user ? `<button id="profile" aria-label="Edit profile and weekly goal"><b>${esc(state.name[0].toUpperCase())}</b>${i('ChevronDown', 16)}</button>` : ''}</div>
@@ -256,12 +258,18 @@ function dashboard() {
   <div class="row heading"><h2>Practice labs</h2><a href="#labs">View all labs ${i('ArrowRight', 17)}</a></div>
   ${grid(
     labs
-      .filter((l) => l !== t && !labs.slice(-4).includes(l))
+      .filter((l) => l !== t && !simulations.includes(l))
       .sort((a, b) => completed(a) - completed(b))
       .slice(0, 3),
   )}
-  <div class="row heading"><h2>Workplace simulations</h2></div><section class="simulations">${labs
-    .slice(-4)
+  <div class="row heading"><h2>New lessons</h2><a href="#labs/new">View all ${lessons.length} ${i('ArrowRight', 17)}</a></div>
+  ${grid(
+    lessons
+      .filter((l) => l !== t)
+      .sort((a, b) => completed(a) - completed(b))
+      .slice(0, 3),
+  )}
+  <div class="row heading"><h2>Workplace simulations</h2></div><section class="simulations">${simulations
     .map(
       (l) =>
         `<a href="#task/${l.id}"><div class="symbol ${l.color}">${i(l.icon, 22)}</div><div><h3>${l.title}</h3><p>${l.description}</p></div><span>${completed(l) ? 'Completed' : l.minutes + ' min'}</span>${i('ChevronRight')}</a>`,
@@ -277,7 +285,7 @@ function page(name) {
     )
   if (name === 'labs')
     return `<h1>Practice labs</h1><p>Pick a task and test your solution against real scenarios.</p>
-  <div class="filters">${['All labs', 'Beginner', 'Intermediate', 'In progress', 'Completed', 'Simulations'].map((s, n) => `<button class="${n ? '' : 'chosen'}">${s}</button>`).join('')}</div><div id="list">${grid(labs)}</div>`
+  <div class="filters">${['All labs', 'Beginner', 'Intermediate', 'In progress', 'Completed', 'Simulations', 'New lessons'].map((s, n) => `<button class="${n ? '' : 'chosen'}">${s}</button>`).join('')}</div><div id="list">${grid(labs)}</div>`
   const done = tasks.filter(completed)
   return `<h1>Your progress</h1><p>${labs.filter(completed).length} of ${labs.length} labs completed · ${completed(project) ? 1 : 0} of 1 project completed · ${streak()} day streak</p>
   <div class="panel"><h2>Weekly goal</h2><p>${weekly()} of ${state.goal} labs completed this week</p><progress value="${weekly()}" max="${state.goal}"></progress></div>
@@ -299,6 +307,7 @@ function workspace(t, industry) {
   return `<div class="row"><a class="back" href="#${back}">${i('ArrowLeft')} Back to ${back}</a><button id="focusMode" aria-pressed="false">${i('Maximize2', 16)} Focus mode</button></div>
   <div class="split"><section class="brief"><div class="eyebrow">${i(t.icon)} ${t.type}</div>
   <h1>${t.title}</h1>${meta(t)}<p>${t.description}</p><h3>Requirements</h3><p>${t.spec}</p>
+  <div class="concept"><h3>${i('Lightbulb', 16)} ${esc(t.type)}</h3><p>${esc(t.concept)}</p></div>
   ${t.evidence ? '<pre>' + esc(t.evidence) + '</pre>' : ''}
   <details class="hint"><summary>${i('Lightbulb', 16)} Hint</summary><p>${t.hint}</p></details></section>
   <section class="work"><div class="editor"><div class="row"><span><b class="js">JS</b> ${t.files ? t.files.map((name, n) => `<button class="file" data-index="${n}">${name}</button>`).join('') : t.id + '.js'}</span><button id="reset">${i('RotateCcw', 15)} Reset</button></div>
@@ -476,19 +485,22 @@ function render() {
     !company &&
     tasks.find((t) => route.split('/').slice(0, 2).join('/') === 'task/' + t.id)
   const industry = task && route.split('/')[2]
-  const active = industry
-    ? 'industry'
-    : route === 'candidates/pending' && company
-      ? 'candidates'
-      : task
-        ? task === project
-          ? 'projects'
-          : 'labs'
-        : Object.hasOwn(nav, route)
-          ? route
-          : company
-            ? 'briefs'
-            : 'dashboard'
+  const active =
+    route === 'labs/new' && !company
+      ? 'labs'
+      : industry
+        ? 'industry'
+        : route === 'candidates/pending' && company
+          ? 'candidates'
+          : task
+            ? task === project
+              ? 'projects'
+              : 'labs'
+            : Object.hasOwn(nav, route)
+              ? route
+              : company
+                ? 'briefs'
+                : 'dashboard'
   document.title =
     'SprintZero | ' + (task?.title ?? active[0].toUpperCase() + active.slice(1))
   const isBoard = !task && (company || active === 'industry')
@@ -546,7 +558,8 @@ function render() {
               t.medium,
               started(t) && !completed(t),
               completed(t),
-              labs.slice(-4).includes(t),
+              simulations.includes(t),
+              lessons.includes(t),
             ][n],
         )
         $('#list').innerHTML = filtered.length
@@ -554,6 +567,7 @@ function render() {
           : '<p>No labs in this category yet.</p>'
       }),
   )
+  if (route === 'labs/new') $('.filters button:last-child').click()
   window.scrollTo(0, 0)
 }
 function findTasks() {

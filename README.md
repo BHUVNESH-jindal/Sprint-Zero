@@ -88,4 +88,4 @@ npm run interview
 
 Tests use isolated memory databases by default. With DATABASE_URL they create and remove unique test schemas. Use a dedicated test database with schema privileges. Browser tests launch installed Google Chrome. The demo script creates disposable accounts, captures 20 captioned browser scenes and renders the MP4 using FFmpeg. GitHub Actions runs the build and test suite on push and pull request using PostgreSQL 17.
 
-See [deployment instructions](docs/deploy.md) for public HTTPS, secrets, SMTP, backups and release checks. The original Railway pilot is pinned to e301f1b. The Render service uses the codex/verified-sprintzero branch with manual deployments. No real student findings have been collected yet.
+See [deployment instructions](docs/deploy.md) for public HTTPS, secrets, SMTP, backups and release checks. The original Railway pilot is pinned to e301f1b. The Render blueprint targets main with manual deployments. No real student findings have been collected yet.

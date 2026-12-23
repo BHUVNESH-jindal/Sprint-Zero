@@ -430,6 +430,23 @@ dialog[open],
   left: 50%;
   border-top: 3px dotted #514279;
 }
+.concept {
+  padding: 16px;
+  border-left: 3px solid var(--mint);
+  background: #17183b;
+  margin-block: 20px;
+}
+.brief .concept h3 {
+  color: var(--mint);
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.brief .concept p {
+  margin: 10px 0 0;
+}
+.nodes a:nth-child(10n):before,
 .nodes a:last-child:before {
   display: none;
 }
@@ -468,7 +485,8 @@ dialog[open],
   font-size: 13px;
   z-index: 3;
 }
-.nodes a:nth-last-child(-n + 2) b {
+.nodes a:nth-child(10n) b,
+.nodes a:nth-child(10n + 9) b {
   right: 0;
 }
 .nodes a:is(:hover, :focus-visible) b {
@@ -507,8 +525,8 @@ body:has(.still) dialog[open] {
     justify-content: space-between;
     margin-bottom: 12px;
   }
-  .nodes a:first-child b,
-  .nodes a:nth-child(2) b {
+  .nodes a:nth-child(10n + 1) b,
+  .nodes a:nth-child(10n + 2) b {
     left: 0;
   }
   .nodes span {
@@ -589,15 +607,15 @@ body:has(.still) dialog[open] {
     grid-template-columns: repeat(5, 1fr);
     row-gap: 15px;
   }
-  .nodes a:nth-child(5):before {
+  .nodes a:nth-child(5n):before {
     display: none;
   }
-  .nodes a:nth-child(6) b,
-  .nodes a:nth-child(7) b {
+  .nodes a:nth-child(5n + 1) b,
+  .nodes a:nth-child(5n + 2) b {
     left: 0;
   }
-  .nodes a:nth-child(4) b,
-  .nodes a:nth-child(5) b {
+  .nodes a:nth-child(5n + 4) b,
+  .nodes a:nth-child(5n) b {
     right: 0;
   }
   .console-ui .intro h1 {

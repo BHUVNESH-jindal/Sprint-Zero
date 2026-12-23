@@ -4,7 +4,7 @@ services:
     runtime: docker
     region: singapore
     plan: free
-    branch: codex/verified-sprintzero
+    branch: main
     healthCheckPath: /ready
     autoDeployTrigger: off
     envVars:
