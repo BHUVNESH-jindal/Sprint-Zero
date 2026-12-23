@@ -1,3 +1,4 @@
+import { motionControl } from './effects.js'
 // These coordinates match the CRT, keyboard and portal in the 1920×820 artwork.
 export function arcade() {
   return `<div class="arcade">
@@ -40,12 +41,7 @@ export function startArcade(root) {
   const ctx = canvas.getContext('2d')
   const character = query('.expression')
   const hit = query('.screen-hit')
-  const toggle = query('#motion')
-  const media = matchMedia('(prefers-reduced-motion: reduce)')
-  let paused = media.matches
-  try {
-    paused = paused || localStorage.getItem('sz-motion') === 'off'
-  } catch {}
+  let paused
   let frame,
     visible = false,
     last = 0,
@@ -138,7 +134,6 @@ export function startArcade(root) {
   }
   function update() {
     cancelAnimationFrame(frame)
-    root.classList.toggle('still', paused)
     if (!paused && visible && !document.hidden)
       frame = requestAnimationFrame(tick)
     else {
@@ -146,12 +141,6 @@ export function startArcade(root) {
       draw(0)
       character.style.transform = ''
     }
-    const label = paused ? 'Play animations' : 'Pause animations'
-    toggle.title = label
-    toggle.setAttribute('aria-label', label)
-    toggle.innerHTML = paused
-      ? '<span class="play-icon"></span>'
-      : '<span class="pause-icon"></span>'
   }
   function look(event) {
     if (paused || event.pointerType === 'touch') return
@@ -214,17 +203,10 @@ export function startArcade(root) {
   query('.launchpad').onpointerleave = () => {
     character.style.transform = ''
   }
-  toggle.onclick = () => {
-    paused = !paused
-    try {
-      localStorage.setItem('sz-motion', paused ? 'off' : 'on')
-    } catch {}
+  const disconnect = motionControl(root, (value) => {
+    paused = value
     update()
-  }
-  function preference() {
-    paused = media.matches
-    update()
-  }
+  })
   const resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(stage)
   const observer = new IntersectionObserver(([entry]) => {
@@ -233,8 +215,6 @@ export function startArcade(root) {
   })
   observer.observe(stage)
   document.addEventListener('visibilitychange', update)
-  media.addEventListener('change', preference)
-  update()
   return {
     paused: () => paused,
     stop() {
@@ -243,7 +223,7 @@ export function startArcade(root) {
       resizeObserver.disconnect()
       observer.disconnect()
       document.removeEventListener('visibilitychange', update)
-      media.removeEventListener('change', preference)
+      disconnect()
     },
   }
 }

@@ -80,6 +80,15 @@ test('practice workflow in Chrome', async (t) => {
   await page.waitForSelector('#output.correct')
   await page.click('.pitch a')
   await page.waitForSelector('.hero')
+  assert.equal(await page.locator('.nodes a').count(), 10)
+  await page.click('#motion')
+  await page.click('.nodes a:first-child')
+  await page.waitForSelector('.console-ui.still .brief')
+  await page.click('nav a[href="#dashboard"]')
+  await page.click('#motion')
+  await page.waitForSelector('.console-ui:not(.still) .hero')
+  await page.click('.palette')
+  await page.waitForSelector('.hero[data-sky="1"]')
   await page.click('[aria-label="Next featured task"]')
   assert.equal(await page.getAttribute('.hero a', 'href'), '#task/refund')
   await page.click('[aria-label="Previous featured task"]')
@@ -91,11 +100,19 @@ test('practice workflow in Chrome', async (t) => {
   )
   await page.keyboard.press('Escape')
   await page.waitForSelector('dialog', { state: 'hidden' })
-  for (const width of [1366, 375]) {
+  for (const width of [1366, 768, 320, 375]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => document.fonts.ready)
     assert.ok(
       await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    )
+    assert.ok(
+      await page.evaluate(
+        () =>
+          document.querySelector('.feature').getBoundingClientRect().left -
+            document.querySelector('.hero').getBoundingClientRect().left <
+          60,
+      ),
     )
     if (process.env.SCREENSHOTS)
       await page.screenshot({ path: 'preview' + width + '.png' })
@@ -143,6 +160,7 @@ test('practice workflow in Chrome', async (t) => {
   }
   await page.click('nav a[href="#progress"]')
   await page.getByText(/10 of 10 labs/).waitFor()
+  assert.equal(await page.locator('.nodes .cleared').count(), 10)
 })
 
 test('company review, student revision and isolation', async (t) => {
@@ -188,6 +206,17 @@ test('company review, student revision and isolation', async (t) => {
     await student.waitForSelector('.ticket small:text("Pending")')
   }
   await submit('Monitor checkout errors.')
+  await org.click('#refresh')
+  await org
+    .locator('.metrics a[href="#candidates/pending"] strong')
+    .filter({ hasText: '1' })
+    .waitFor()
+  await org.click('.metrics a[href="#candidates/pending"]')
+  await org.waitForSelector('[data-review]')
+  assert.equal(
+    await org.inputValue('[aria-label="Filter by status"]'),
+    'Pending',
+  )
   await org.click('nav a[href="#candidates"]')
   await org.waitForSelector('[data-review]')
   assert.equal(await org.locator('.ticket h2').innerText(), 'Priya · #2')
@@ -234,6 +263,18 @@ test('company review, student revision and isolation', async (t) => {
   await student.click('nav a[href="#progress"]')
   await student.getByText(/1 run · 6\/6 checks/).waitFor()
   for (const p of [org, student]) {
+    for (const width of [320, 390, 768, 1440]) {
+      await p.setViewportSize({ width, height: 900 })
+      assert.ok(
+        await p.evaluate(() => document.body.scrollWidth <= innerWidth),
+        p.url() + ' ' + width,
+      )
+      if (process.env.SCREENSHOTS && p === org) {
+        await p.waitForTimeout(650)
+        await p.screenshot({ path: 'previewOrg' + width + '.png' })
+      }
+    }
+    await p.setViewportSize({ width: 390, height: 844 })
     assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth))
     if (process.env.SCREENSHOTS)
       await p.screenshot({

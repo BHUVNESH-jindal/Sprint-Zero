@@ -1,0 +1,606 @@
+/* The landing page and workspace share display faces, mint accents and raised buttons. */
+.console-ui,
+dialog {
+  --line: #343056;
+  --mint: #6bffdc;
+  --accent: #ba9aff;
+  --surface: #14132e;
+  --muted: #b1afce;
+  --bg: #080720;
+}
+.console-ui {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 75% 5%, #421d7944, transparent 680px), #080720;
+}
+.console-ui header {
+  background: #060520f5;
+  border-color: #29264b;
+}
+.console-ui .brand,
+.console-ui :is(h1, h2, h3),
+dialog h2 {
+  font-family: Space, sans-serif;
+  letter-spacing: -0.045em;
+}
+.console-ui nav a.active {
+  color: var(--mint);
+}
+.console-ui nav .active:after {
+  background: var(--mint);
+  box-shadow: 0 -3px 16px #69ffdf66;
+}
+.console-ui :is(.primary, #login),
+dialog .primary {
+  color: #160d2b;
+  background: #b799ff;
+  border-radius: 10px;
+  font-weight: 700;
+  box-shadow:
+    inset 0 2px #e1cfff,
+    0 4px #6a42c4,
+    0 9px 32px #8f53ff36;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.console-ui :is(.primary, #login):enabled:hover,
+.console-ui a.primary:hover,
+dialog .primary:hover {
+  background: #d3bcff;
+  color: #160d2b;
+  transform: translateY(-2px);
+  box-shadow:
+    0 5px #6846b5,
+    0 8px 30px #a374ff55;
+}
+.console-ui :is(.primary, #login):active,
+dialog .primary:active {
+  transform: translateY(2px);
+}
+.console-ui
+  :is(
+    .card,
+    .panel,
+    .work,
+    .brief,
+    .goal,
+    .simulations,
+    .metrics > *,
+    .lab-map
+  ),
+dialog {
+  background: linear-gradient(125deg, #1a1739, #11102a 78%);
+  border-color: var(--line);
+}
+.console-ui :is(.card, .metrics a, .ticket, .simulations a) {
+  position: relative;
+  transition:
+    transform 0.22s,
+    border-color 0.2s,
+    box-shadow 0.22s;
+}
+.console-ui :is(.card, .metrics a, .ticket, .simulations a):hover {
+  background:
+    radial-gradient(320px circle at var(--x) var(--y), #a077ff29, transparent),
+    #161331;
+  border-color: #896bc9;
+  box-shadow: 0 12px 38px #03031977;
+}
+.console-ui :is(.card, .metrics a, .simulations a):hover {
+  transform: translateY(-4px);
+}
+.console-ui .card:hover :is(.pixel, .symbol),
+.goal:hover .pixel {
+  animation: bob 0.7s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  to {
+    transform: translateY(-6px) rotate(-7deg);
+    filter: drop-shadow(0 6px 7px #ab76ff80);
+  }
+}
+.console-ui
+  :is(
+    .filters .chosen,
+    .skills,
+    .judge-note,
+    .source .gutter,
+    .hint,
+    .ticket aside
+  ) {
+  background: #201d43;
+}
+.console-ui .filters .chosen,
+.console-ui .skills b,
+.console-ui .eyebrow,
+.console-ui .goal strong {
+  color: var(--mint);
+}
+.console-ui .segments .filled {
+  background: var(--mint);
+}
+.console-ui .editor,
+.console-ui .editor .source textarea,
+.console-ui pre,
+dialog input,
+dialog select,
+dialog textarea {
+  background: #090821;
+}
+.console-ui .editor:focus-within {
+  box-shadow: inset 0 0 0 1px #a98eff;
+}
+.console-ui #run:disabled {
+  background: linear-gradient(105deg, #ba9aff 25%, #9bffe5, #ba9aff 75%);
+  background-size: 220% 100%;
+  animation: run 1.2s linear infinite;
+}
+@keyframes run {
+  to {
+    background-position: 220% 0;
+  }
+}
+.console-ui :is(.success, .pass summary) {
+  color: var(--mint);
+}
+.console-ui .success {
+  background: #102e39;
+}
+.console-ui .fail summary {
+  color: #ff9cb9;
+}
+.console-ui .test.pass,
+.console-ui .success,
+dialog[open],
+.console-ui .feature > *,
+.console-ui .grid .card,
+.console-ui .metrics > *,
+.console-ui main,
+.console-ui .ticket {
+  animation: arrive 0.38s cubic-bezier(0.21, 0.7, 0.26, 1) backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.console-ui :is(.grid, .metrics, .feature) > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.console-ui :is(.grid, .metrics, .feature) > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.console-ui :is(.grid, .metrics, .feature) > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.console-ui .intro h1 {
+  font-size: clamp(26px, 3vw, 39px);
+  overflow-wrap: anywhere;
+}
+.console-ui .hero h2,
+.console-ui .boardTitle h1,
+.console-ui main > h1,
+.console-ui .metrics strong {
+  font:
+    400 clamp(43px, 4.5vw, 66px)/0.93 'Jersey 10',
+    monospace;
+  letter-spacing: -0.012em;
+  text-shadow: 0 4px #5d3c98;
+}
+.console-ui .hero h2 {
+  font-size: clamp(39px, 3.95vw, 56px);
+}
+.console-ui .hero .eyebrow,
+.console-ui .boardTitle .eyebrow {
+  color: var(--mint);
+}
+.console-ui .hero .eyebrow svg {
+  fill: var(--mint);
+  stroke: var(--mint);
+}
+.console-ui .hero .feature {
+  position: relative;
+}
+.console-ui .hero .scene {
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: scale(1.04) translateX(-1%);
+  }
+}
+.console-ui .boardTitle {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 3.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(250px, 25vw, 328px);
+  background: #10092d;
+}
+.boardTitle .station {
+  background:
+    linear-gradient(90deg, #090626dd, #10092966 40%, transparent 60%),
+    url('/station.webp') 74% 51% / cover;
+}
+.console-ui .boardTitle h1 {
+  max-width: 55%;
+  margin: 10px 0 24px;
+}
+.console-ui .boardTitle .eyebrow {
+  max-width: 46%;
+}
+.board-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.board-actions #refresh {
+  border-radius: 10px;
+  padding: 11px 18px;
+  margin: 0;
+  border: 1px solid #78629e;
+  background: #130d35aa;
+}
+.board-actions #refresh:hover {
+  background: #39236a;
+}
+.console-ui .metrics > * {
+  position: relative;
+  color: #d9d6ef;
+  overflow: hidden;
+  border-top: 2px solid var(--tone);
+}
+.metrics > :nth-child(1) {
+  --tone: #c0a0ff;
+}
+.metrics > :nth-child(2) {
+  --tone: #8fcbff;
+}
+.metrics > :nth-child(3) {
+  --tone: #ffb785;
+}
+.metrics > :nth-child(4) {
+  --tone: #72ffda;
+}
+.console-ui .metrics strong {
+  font-size: 48px;
+  color: var(--tone);
+  text-shadow: none;
+}
+.metrics a span {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  font: 25px Space;
+  color: var(--tone);
+  transition: transform 0.25s;
+}
+.metrics a:hover span {
+  transform: translate(4px, -4px);
+}
+.vista > .sky {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vista .palette {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+  background: #100832bc;
+  display: grid;
+  place-items: center;
+  color: #ffe998;
+  transition: transform 0.2s;
+}
+.palette:hover {
+  transform: scale(1.1);
+}
+.palette svg {
+  width: 21px;
+  height: 21px;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.console-ui .boardTitle {
+  isolation: isolate;
+}
+.station {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: inherit;
+  transition: filter 0.65s;
+}
+.console-ui .vista[data-sky='1'] :is(.scene, .station) {
+  filter: hue-rotate(-67deg);
+}
+.console-ui .vista[data-sky='2'] :is(.scene, .station) {
+  filter: hue-rotate(70deg);
+}
+.console-ui .vista[data-sky='3'] :is(.scene, .station) {
+  filter: none;
+}
+@media (hover: hover) {
+  .console-ui:not(.still) :is(.card, .metrics a):hover {
+    transform: perspective(850px) rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg)) translateY(-5px);
+  }
+}
+.sky b {
+  opacity: 0.15;
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: white;
+  box-shadow:
+    0 3px #ffdcff,
+    0 -3px #ffdcff,
+    3px 0 #ffdcff,
+    -3px 0 #ffdcff;
+  animation: glint 4s infinite;
+}
+.sky i {
+  position: absolute;
+  left: 72%;
+  top: -2%;
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, white, transparent);
+  transform-origin: left;
+  opacity: 0;
+  animation: meteor 6s infinite;
+}
+.sky i:nth-child(2) {
+  left: 96%;
+  animation-delay: -2s;
+}
+.sky i:nth-child(3) {
+  left: 59%;
+  animation-delay: -4s;
+}
+@keyframes meteor {
+  0% {
+    transform: rotate(-35deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  21%,
+  100% {
+    transform: translate(-245px, 172px) rotate(-35deg);
+    opacity: 0;
+  }
+}
+.spark {
+  position: fixed;
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  z-index: 99;
+}
+.lab-map {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  padding: 20px 26px;
+  border: 1px solid;
+  border-radius: 16px;
+  margin: 24px 0;
+}
+.lab-map h2 {
+  margin: 0 0 4px;
+}
+.lab-map > div:first-child a {
+  color: var(--mint);
+  font-size: 13px;
+}
+.nodes {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.nodes a {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.nodes a:before {
+  content: '';
+  position: absolute;
+  width: calc(100% + 12px);
+  left: 50%;
+  border-top: 3px dotted #514279;
+}
+.nodes a:last-child:before {
+  display: none;
+}
+.nodes span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid #64518d;
+  background: #211a45;
+  border-radius: 9px;
+  color: #d1c0ff;
+  font: 24px 'Jersey 10';
+  box-shadow: 0 4px #080721;
+  transition: transform 0.2s;
+}
+.nodes .cleared span {
+  background: var(--mint);
+  color: #090c2f;
+  border-color: #bfffee;
+}
+.nodes .draft span {
+  border-color: #ffb780;
+  color: #ffbf8a;
+}
+.nodes b {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 10px);
+  background: #30245b;
+  padding: 10px;
+  border-radius: 8px;
+  width: 170px;
+  text-align: center;
+  font-size: 13px;
+  z-index: 3;
+}
+.nodes a:nth-last-child(-n + 2) b {
+  right: 0;
+}
+.nodes a:is(:hover, :focus-visible) b {
+  display: block;
+}
+.nodes a:is(:hover, :focus-visible) span {
+  transform: translateY(-5px);
+  background: #c6aaff;
+  color: #100c28;
+}
+.console-ui #motion {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+#motion[hidden] {
+  display: none;
+}
+.console-ui.still *,
+.console-ui.still *:before,
+.console-ui.still *:after,
+body:has(.still) dialog[open] {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-width: 850px) {
+  .lab-map {
+    display: block;
+    padding: 16px;
+  }
+  .lab-map > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .nodes a:first-child b,
+  .nodes a:nth-child(2) b {
+    left: 0;
+  }
+  .nodes span {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 1000px) {
+  .console-ui #motion {
+    position: static;
+    align-self: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+  .console-ui .hero .scene:after {
+    background: linear-gradient(90deg, #110d28, #16102bd1 48%, transparent 76%);
+  }
+}
+@media (max-width: 370px) {
+  .console-ui nav a {
+    font-size: 11px;
+  }
+}
+@media (max-width: 680px) {
+  .vista > .sky {
+    top: auto;
+    height: 145px;
+  }
+  .console-ui .hero .scene:after {
+    background: linear-gradient(#181331, transparent 55%);
+  }
+  .vista .palette {
+    top: auto;
+    bottom: 14px;
+    left: 14px;
+  }
+  .console-ui .hero .scene {
+    top: auto;
+    height: 235px;
+  }
+  .console-ui .hero h2 {
+    font-size: 38px;
+  }
+  .console-ui .boardTitle {
+    padding: 23px 18px 154px;
+    gap: 0;
+  }
+  .boardTitle .station {
+    background:
+      linear-gradient(#10092d 0 44%, transparent 74%),
+      url('/station.webp') 84% bottom/auto 190px no-repeat,
+      #10092d;
+  }
+  .console-ui .boardTitle h1,
+  .console-ui .boardTitle .eyebrow {
+    max-width: 100%;
+  }
+  .console-ui .boardTitle h1 {
+    font-size: 37px;
+    margin: 9px 0 18px;
+  }
+  .board-actions {
+    gap: 9px;
+  }
+  .board-actions #refresh,
+  .board-actions #publish {
+    font-size: 13px;
+    padding: 10px 13px;
+  }
+  .console-ui .metrics {
+    margin: 18px 0;
+  }
+  .console-ui .metrics strong {
+    font-size: 39px;
+  }
+  .nodes {
+    grid-template-columns: repeat(5, 1fr);
+    row-gap: 15px;
+  }
+  .nodes a:nth-child(5):before {
+    display: none;
+  }
+  .nodes a:nth-child(6) b,
+  .nodes a:nth-child(7) b {
+    left: 0;
+  }
+  .nodes a:nth-child(4) b,
+  .nodes a:nth-child(5) b {
+    right: 0;
+  }
+  .console-ui .intro h1 {
+    font-size: 25px;
+  }
+}

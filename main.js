@@ -40,6 +40,8 @@ import './industry.css'
 import './night.css'
 import { sprite } from './sprites.js'
 import { mountHome } from './home.js'
+import { mountEffects, burst, sky } from './effects.js'
+import './effects.css'
 const icons = {
   LayoutDashboard,
   FlaskConical,
@@ -163,7 +165,7 @@ function header(active) {
         ([page, icon]) =>
           `<a href="#${page}" ${page === active ? 'aria-current="page" class="active"' : ''}>${i(icon)}${page}</a>`,
       )
-      .join('')}</nav>
+      .join('')}<button id="motion" aria-label="Pause animations"></button></nav>
     <div class="profile">${company ? '' : `<button id="find" title="Find a task (Ctrl / ⌘ + K)" aria-label="Find a task">${i('Search', 19)}</button>`}
     ${!user ? `<button id="companies">For companies</button><button id="login">Sign in ${i('ArrowRight', 16)}</button>` : company ? '<span>Company</span>' : `<span class="streak" title="Consecutive days completing new tasks">${i('Flame', 20)} ${streak()} day streak</span>`}
     ${company ? '<button id="backup">Recovery</button><button id="logout">Sign out</button>' : user ? `<button id="profile" aria-label="Edit profile and weekly goal"><b>${esc(state.name[0].toUpperCase())}</b>${i('ChevronDown', 16)}</button>` : ''}</div>
@@ -225,17 +227,32 @@ function spotlight(t) {
   <div class="meta"><span><b class="js">JS</b>JavaScript</span><span>${i('Signal', 18)}${t.medium ? 'Intermediate' : 'Beginner'}</span><span>${i('Clock3', 16)}${t.minutes} min</span></div>
   <a class="primary" href="#task/${t.id}">${completed(t) ? 'Review' : started(t) ? 'Resume' : 'Start'} ${t === project ? 'project' : 'lab'} ${i('ArrowRight', 19)}</a>`
 }
+function labMap() {
+  return `<section class="lab-map" aria-label="Lab map">
+    <div><h2>Lab map</h2><a href="#progress">${labs.filter(completed).length} / ${labs.length} passed →</a></div>
+    <div class="nodes">${labs
+      .map((t, n) => {
+        const status = completed(t)
+          ? 'Passed'
+          : started(t)
+            ? 'In progress'
+            : 'Start'
+        return `<a class="${completed(t) ? 'cleared' : started(t) ? 'draft' : ''}" href="#task/${t.id}" aria-label="${t.title} · ${status}"><span>${completed(t) ? i('Check') : String(n + 1).padStart(2, '0')}</span><b>${t.title} · ${status}</b></a>`
+      })
+      .join('')}</div></section>`
+}
 function dashboard() {
   const [t] = featured()
   const count = weekly()
   return `<div class="row intro"><div><h1>Welcome${Object.keys(state.runs).length ? ' back' : ''}, ${esc(state.name)}! ${sprite('wave')}</h1><p>Build real-world coding skills with hands-on practice.</p></div>
   <button class="goal" id="goal" title="Edit profile and weekly goal">${sprite('trophy')}<div><div class="row">Weekly goal <strong>${count}/${state.goal} labs</strong></div><div class="segments">${Array.from({ length: state.goal }, (_, j) => `<b class="${j < count ? 'filled' : ''}"></b>`).join('')}</div></div></button></div>
-  <section class="hero" aria-label="Featured tasks"><div class="scene" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="feature" aria-live="polite">${spotlight(t)}</div>
+  <section class="hero vista" aria-label="Featured tasks"><div class="scene" aria-hidden="true"></div>${sky()}<div class="feature" aria-live="polite">${spotlight(t)}</div>
   <aside class="pager"><button aria-label="Previous featured task">${i('ChevronLeft')}</button><div>${featured()
     .map((_, n) => `<b class="${n === 0 ? 'on' : ''}"></b>`)
     .join(
       '',
     )}</div><button aria-label="Next featured task">${i('ChevronRight')}</button></aside></section>
+  ${labMap()}
   <div class="row heading"><h2>Practice labs</h2><a href="#labs">View all labs ${i('ArrowRight', 17)}</a></div>
   ${grid(
     labs
@@ -264,7 +281,7 @@ function page(name) {
   const done = tasks.filter(completed)
   return `<h1>Your progress</h1><p>${labs.filter(completed).length} of ${labs.length} labs completed · ${completed(project) ? 1 : 0} of 1 project completed · ${streak()} day streak</p>
   <div class="panel"><h2>Weekly goal</h2><p>${weekly()} of ${state.goal} labs completed this week</p><progress value="${weekly()}" max="${state.goal}"></progress></div>
-  ${learning(state)}
+  ${labMap()}${learning(state)}
   <h2>Completed tasks</h2>${done.length ? grid(done) : '<p>Pass every test in a task to see it here.</p><a class="primary" href="#labs">Explore labs →</a>'}
   ${tasks.some((t) => started(t) && !completed(t)) ? '<h2>In progress</h2>' + grid(tasks.filter((t) => started(t) && !completed(t))) : ''}`
 }
@@ -424,6 +441,7 @@ function bindEditor(t, industry) {
     }
     status.textContent = `${data.passed} / ${data.total} ${t.id === 'shipping' ? 'faults caught' : t.id === 'review' ? 'findings verified' : 'checks passed'}`
     if (passed) {
+      burst($('#run'))
       if ($('.streak'))
         $('.streak').innerHTML = i('Flame', 20) + ' ' + streak() + ' day streak'
     }
@@ -441,7 +459,10 @@ function bindEditor(t, industry) {
   }
 }
 let unmountHome
+let stopEffects
 function render() {
+  stopEffects?.()
+  stopEffects = undefined
   unmountHome?.()
   unmountHome = undefined
   const route = location.hash.slice(1)
@@ -457,15 +478,17 @@ function render() {
   const industry = task && route.split('/')[2]
   const active = industry
     ? 'industry'
-    : task
-      ? task === project
-        ? 'projects'
-        : 'labs'
-      : Object.hasOwn(nav, route)
-        ? route
-        : company
-          ? 'briefs'
-          : 'dashboard'
+    : route === 'candidates/pending' && company
+      ? 'candidates'
+      : task
+        ? task === project
+          ? 'projects'
+          : 'labs'
+        : Object.hasOwn(nav, route)
+          ? route
+          : company
+            ? 'briefs'
+            : 'dashboard'
   document.title =
     'SprintZero | ' + (task?.title ?? active[0].toUpperCase() + active.slice(1))
   const isBoard = !task && (company || active === 'industry')
@@ -474,7 +497,9 @@ function render() {
     '<main class="wrap">' +
     (task ? workspace(task, industry) : isBoard ? '' : page(active)) +
     '</main>'
-  if (isBoard) board($('main'), user, state, active)
+  stopEffects = mountEffects($('#app'))
+  if (isBoard)
+    board($('main'), user, state, active, route === 'candidates/pending')
   if (company) {
     $('#logout').onclick = logout
     $('#backup').onclick = () => backup(user.id)
@@ -498,6 +523,7 @@ function render() {
             (position + (n ? 1 : -1) + features.length) % features.length
           $('.feature').innerHTML = spotlight(features[position])
           $('.hero').dataset.slide = position
+          delete $('.hero').dataset.sky
           document
             .querySelectorAll('.pager b')
             .forEach((dot, index) =>

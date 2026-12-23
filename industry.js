@@ -1,4 +1,5 @@
 import { tasks } from './labs'
+import { sky, burst } from './effects.js'
 
 export const esc = (s) =>
   String(s)
@@ -228,7 +229,7 @@ function previous(entry) {
     .join('')
 }
 
-export async function board(root, user, state, route) {
+export async function board(root, user, state, route, pending = false) {
   if (!user) {
     root.innerHTML = `<h1>Company briefs</h1><section class="panel learning"><h2>From practice to a code review</h2>
     <p>Choose a company scenario, solve the technical task and explain how you would handle the trade-offs. Reviewers can request changes and respond to your next version.</p>
@@ -239,10 +240,15 @@ export async function board(root, user, state, route) {
   }
   const company = user.role === 'company'
   const request = (path, data) => api(path, { ...data, uid: user.id })
-  const refresh = () => board(root, user, state, route)
+  const refresh = () => board(root, user, state, route, pending)
   const post = async (path, data) => {
     await request(path, data)
     await refresh()
+    if (
+      root.isConnected &&
+      (path === 'publish' || data.status === 'Shortlisted')
+    )
+      burst(root.querySelector('.boardTitle'))
   }
   root.innerHTML = '<p>Loading workspace…</p>'
   let briefs, entries
@@ -263,8 +269,8 @@ export async function board(root, user, state, route) {
       : 'Company workspace'
     : 'Company briefs'
   const rows = route === 'shortlist' ? short : entries
-  root.innerHTML = `<div class="row boardTitle"><div><div class="eyebrow">${company ? esc(user.name) : 'Industry practice'}</div>
-    <h1>${heading}</h1></div><div><button id="refresh">Refresh</button>
+  root.innerHTML = `<div class="boardTitle vista"><span class="station" aria-hidden="true"></span>${sky()}<div class="eyebrow">${company ? esc(user.name) : 'Industry practice'}</div>
+    <h1>${heading}</h1><div class="board-actions"><button id="refresh">Refresh</button>
     ${company && !inbox ? '<button class="primary" id="publish">+ New brief</button>' : ''}</div></div>
     <div class="metrics">
     ${(company
@@ -278,7 +284,7 @@ export async function board(root, user, state, route) {
           [
             entries.filter((e) => e.status === 'Pending').length,
             'Awaiting review',
-            'candidates',
+            'candidates/pending',
           ],
           [short.length, 'Shortlisted submissions', 'shortlist'],
         ]
@@ -294,7 +300,7 @@ export async function board(root, user, state, route) {
     )
       .map(
         ([n, label, link]) =>
-          `<${link ? 'a href="#' + link + '"' : 'div'}><strong>${n}</strong>${label}</${link ? 'a' : 'div'}>`,
+          `<${link ? 'a href="#' + link + '"' : 'div'}><strong>${n}</strong>${label}${link ? '<span aria-hidden="true">↗</span>' : ''}</${link ? 'a' : 'div'}>`,
       )
       .join('')}</div>
     ${
@@ -360,6 +366,7 @@ export async function board(root, user, state, route) {
   )
   if (!inbox) return
   const [search, skill, status] = root.querySelectorAll('.query > *')
+  if (pending) status.value = 'Pending'
   function filter() {
     const cards = rows
       .map((e) => {
@@ -390,6 +397,13 @@ export async function board(root, user, state, route) {
           )),
     )
   }
-  search.oninput = skill.onchange = status.onchange = filter
+  search.oninput = skill.onchange = filter
+  status.onchange = () => {
+    if (pending && status.value !== 'Pending') {
+      pending = false
+      history.replaceState(null, '', '#candidates')
+    }
+    filter()
+  }
   filter()
 }
